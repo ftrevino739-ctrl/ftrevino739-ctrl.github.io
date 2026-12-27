@@ -26,7 +26,6 @@
  const catalogUrl='https://raw.githubusercontent.com/KB01111/Sideload-Sources/main/source.json';
  const searchInput=$('#ipa-search'),categorySelect=$('#ipa-category'),results=$('#catalog-results'),catalogStatus=$('#catalog-status');
  let catalogApps=[];
- const categoryNames={games:'Games',utilities:'Utilities',developer:'Developer tools',entertainment:'Entertainment',music:'Music',social:'Social',books:'Books & reading'};
  const safeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const formatSize=bytes=>bytes?bytes>=1073741824?(bytes/1073741824).toFixed(1)+' GB':Math.round(bytes/1048576)+' MB':'Size unavailable';
  function renderCatalog(){
