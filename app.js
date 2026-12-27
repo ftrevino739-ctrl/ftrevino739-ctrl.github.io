@@ -24,9 +24,9 @@
  themeButton?.addEventListener('click',()=>{const light=document.documentElement.dataset.theme!=='light';if(light){document.documentElement.dataset.theme='light';localStorage.setItem('isign-theme','light');}else{delete document.documentElement.dataset.theme;localStorage.setItem('isign-theme','dark');}syncThemeButton();});
  // Multi-library IPA index. Data is read from public AltStore-compatible catalogs.
  const catalogSources=[
-  {id:'alan',name:"Alan's Gigantic Repo",url:'https://raw.githubusercontent.com/R0GUEEE/sidestore-sources/main/sources/fastsign.json',website:'https://fastsign.dev/'},
-  {id:'apptesters',name:'AppTesters',url:'https://raw.githubusercontent.com/R0GUEEE/sidestore-sources/main/sources/apptesters.json',website:'https://apps.apptesters.org/'},
-  {id:'ipaomtk',name:'IPAOMTK',url:'https://raw.githubusercontent.com/drphe/KhoIPA/main/upload/ipaomtk.json',website:'https://ipaomtk.com/'}
+  {id:'alan',name:"Alan's Gigantic Repo",urls:['https://fastsign.dev/repo.json','https://raw.githubusercontent.com/R0GUEEE/sidestore-sources/main/sources/fastsign.json'],website:'https://fastsign.dev/'},
+  {id:'apptesters',name:'AppTesters',urls:['https://repository.apptesters.org/','https://raw.githubusercontent.com/R0GUEEE/sidestore-sources/main/sources/apptesters.json'],website:'https://apps.apptesters.org/'},
+  {id:'ipaomtk',name:'IPAOMTK',urls:['https://raw.githubusercontent.com/drphe/KhoIPA/main/upload/ipaomtk.json'],website:'https://ipaomtk.com/'}
  ];
  const searchInput=$('#ipa-search'),sourceFilter=$('#ipa-source-filter'),sortSelect=$('#ipa-sort'),results=$('#catalog-results'),catalogStatus=$('#catalog-status'),sourceStatus=$('#catalog-sources'),moreWrap=$('#catalog-more-wrap'),moreButton=$('#catalog-more'),clearButton=$('#ipa-clear');
  let catalogApps=[],visibleLimit=48,loadedSources=0;
@@ -57,8 +57,11 @@
   if(moreButton)moreButton.textContent='Load more ('+Math.min(48,found.length-visibleLimit)+' next)';
  }
  async function loadCatalogSource(source){
-  try{const response=await fetch(source.url,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();const apps=Array.isArray(data.apps)?data.apps:[];return apps.map(app=>normalizeApp(app,source));}
-  catch(error){return {error:true,source:source.id};}
+  for(const url of source.urls){
+   try{const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();const apps=Array.isArray(data.apps)?data.apps:[];if(!apps.length)throw new Error('Empty catalog');return apps.map(app=>normalizeApp(app,source));}
+   catch(error){/* Try the maintained mirror if the publisher blocks browser CORS. */}
+  }
+  return {error:true,source:source.id};
  }
  async function loadCatalogs(){
   if(!results)return;
