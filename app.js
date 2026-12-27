@@ -1,37 +1,23 @@
 (() => {
-  const items = document.querySelectorAll('.reveal');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.14, rootMargin: '0px 0px -35px 0px' });
-  items.forEach((item) => observer.observe(item));
-  const toggle = document.querySelector('.menu-toggle');
-  const nav = document.querySelector('.topbar nav');
-  toggle?.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(open));
-  });
-  nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
-    nav.classList.remove('open');
-    toggle?.setAttribute('aria-expanded', 'false');
-  }));
-  document.querySelectorAll('.copy-source').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const value = button.dataset.copy;
-      const original = button.textContent;
-      try {
-        await navigator.clipboard.writeText(value);
-        button.textContent = 'Copied';
-      } catch {
-        button.textContent = value;
-      }
-      window.setTimeout(() => { button.textContent = original; }, 1800);
-    });
-  });
-  const year = document.getElementById('year');
-  if (year) year.textContent = new Date().getFullYear();
+ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const nav=$('#site-nav'),menu=$('.menu-toggle');
+ menu?.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
+ $$('#site-nav a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu?.setAttribute('aria-expanded','false');}));
+ const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}}),{threshold:.12,rootMargin:'0px 0px -30px 0px'});
+ $$('.reveal').forEach(el=>observer.observe(el));
+ const story=$('.story'),title=$('#story-title'),desc=$('#story-description'),count=$('#story-count'),wt=$('#window-title'),wc=$('#window-cta'),progress=$('.scroll-progress span');
+ const chapters=[{title:'Your iOS tools,<br><em>in sync.</em>',desc:'A simple path from finding an app to preparing it for your device.',win:'Discover apps',cta:'Browse sources ↗'},{title:'Your identity.<br><em>Your control.</em>',desc:'Prepare your app with a signing identity and provisioning profile you are authorized to use.',win:'Prepare signing',cta:'Select your files ↗'},{title:'Ready for your<br><em>device.</em>',desc:'Install signed apps and configure encrypted DNS with clear, practical tools.',win:'Install & configure',cta:'Open device tools ↗'}];
+ function updateStory(){if(!story)return;const r=story.getBoundingClientRect(),travel=story.offsetHeight-innerHeight,p=Math.max(0,Math.min(1,-r.top/Math.max(1,travel))),n=Math.min(2,Math.floor(p*3)),c=chapters[n];title.innerHTML=c.title;desc.textContent=c.desc;count.textContent=String(n+1).padStart(2,'0');wt.textContent=c.win;wc.textContent=c.cta;$$('.story-steps span').forEach((el,i)=>el.classList.toggle('active',i===n));if(progress)progress.style.width=(p*100)+'%';}
+ if(!reduce){window.addEventListener('scroll',updateStory,{passive:true});updateStory();}
+ const meta=(id,label)=>{const input=$('#'+id),out=$('#'+label);input?.addEventListener('change',()=>{const f=input.files?.[0];out.textContent=f?f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB':'No file selected';});};
+ meta('ipa-file','ipa-meta');meta('cert-file','cert-meta');meta('profile-file','profile-meta');
+ const manifest=$('#manifest-url'),install=$('#install-button'),installNote=$('#install-note');
+ install?.addEventListener('click',()=>{const raw=(manifest.value||'').trim();try{const u=new URL(raw);if(u.protocol!=='https:'||!/\.plist(?:$|[?#])/i.test(u.pathname+u.search))throw 0;window.location.href='itms-services://?action=download-manifest&url='+encodeURIComponent(u.href);installNote.textContent='Opening the iOS installation request. If nothing happens, open this page in Safari on your iPhone or iPad.';}catch{installNote.textContent='Enter a valid HTTPS URL ending in manifest.plist. The manifest must reference a signed IPA hosted over HTTPS.';}});
+ const resolvers={cloudflare:{label:'Cloudflare 1.1.1.1',url:'https://cloudflare-dns.com/dns-query',ips:['1.1.1.1','1.0.0.1']},quad9:{label:'Quad9 Secure DNS',url:'https://dns.quad9.net/dns-query',ips:['9.9.9.9','149.112.112.112']},google:{label:'Google Public DNS',url:'https://dns.google/dns-query',ips:['8.8.8.8','8.8.4.4']}};
+ const esc=s=>String(s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+ function profile(name,r){const id='com.isign.dns.'+Date.now(),uuid=()=>crypto.randomUUID(),arr=r.ips.map(x=>'<string>'+esc(x)+'</string>').join('');return '<?xml version="1.0" encoding="UTF-8"?>'+'<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>PayloadContent</key><array><dict><key>DNSSettings</key><dict><key>DNSProtocol</key><string>HTTPS</string><key>ServerURL</key><string>'+esc(r.url)+'</string><key>ServerAddresses</key><array>'+arr+'</array></dict><key>PayloadDescription</key><string>Encrypted DNS using '+esc(r.label)+'</string><key>PayloadDisplayName</key><string>'+esc(name)+'</string><key>PayloadIdentifier</key><string>'+id+'.settings</string><key>PayloadType</key><string>com.apple.dnsSettings.managed</string><key>PayloadUUID</key><string>'+uuid()+'</string><key>PayloadVersion</key><integer>1</integer></dict></array><key>PayloadDescription</key><string>iSign encrypted DNS configuration</string><key>PayloadDisplayName</key><string>'+esc(name)+'</string><key>PayloadIdentifier</key><string>'+id+'</string><key>PayloadRemovalDisallowed</key><false/><key>PayloadType</key><string>Configuration</string><key>PayloadUUID</key><string>'+uuid()+'</string><key>PayloadVersion</key><integer>1</integer></dict></plist>';}
+ $('#dns-download')?.addEventListener('click',()=>{const provider=$('#dns-provider').value,r=resolvers[provider],name=$('#dns-name').value.trim()||'iSign DNS',blob=new Blob([profile(name,r)],{type:'application/x-apple-aspen-config'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='isign-'+provider+'-dns.mobileconfig';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#dns-note').textContent='Profile generated for '+r.label+'. On iOS, open the downloaded file and finish installation in Settings → Profile Downloaded.';});
+ $$('.copy-button').forEach(b=>b.addEventListener('click',async()=>{const old=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied';}catch{b.textContent=b.dataset.copy;}setTimeout(()=>b.textContent=old,1800);}));
+ $('#year').textContent=new Date().getFullYear();
 })();
