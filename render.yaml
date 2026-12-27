@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: isign-signer
+    runtime: docker
+    plan: starter
+    region: ohio
+    dockerfilePath: ./php/Dockerfile
+    dockerContext: ./php
+    healthCheckPath: /health.php
+    autoDeploy: true
+    envVars:
+      - key: ISIGN_SIGNER_TOKEN
+        generateValue: true
+      - key: ISIGN_ALLOWED_ORIGIN
+        value: https://ftrevino739-ctrl.github.io
+      - key: ISIGN_ZSIGN_PATH
+        value: /usr/local/bin/zsign
