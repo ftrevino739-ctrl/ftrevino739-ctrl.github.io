@@ -28,7 +28,7 @@
   {id:'apptesters',name:'AppTesters',url:'https://raw.githubusercontent.com/R0GUEEE/sidestore-sources/main/sources/apptesters.json',website:'https://apps.apptesters.org/'},
   {id:'ipaomtk',name:'IPAOMTK',url:'https://raw.githubusercontent.com/drphe/KhoIPA/main/upload/ipaomtk.json',website:'https://ipaomtk.com/'}
  ];
- const searchInput=$('#ipa-search'),sourceFilter=$('#ipa-source-filter'),sortSelect=$('#ipa-sort'),results=$('#catalog-results'),catalogStatus=$('#catalog-status'),catalogSources=$('#catalog-sources'),moreWrap=$('#catalog-more-wrap'),moreButton=$('#catalog-more'),clearButton=$('#ipa-clear');
+ const searchInput=$('#ipa-search'),sourceFilter=$('#ipa-source-filter'),sortSelect=$('#ipa-sort'),results=$('#catalog-results'),catalogStatus=$('#catalog-status'),sourceStatus=$('#catalog-sources'),moreWrap=$('#catalog-more-wrap'),moreButton=$('#catalog-more'),clearButton=$('#ipa-clear');
  let catalogApps=[],visibleLimit=48,loadedSources=0;
  const safeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const formatSize=bytes=>bytes?bytes>=1073741824?(bytes/1073741824).toFixed(1)+' GB':Math.max(1,Math.round(bytes/1048576))+' MB':'Size n/a';
@@ -50,13 +50,12 @@
   if(sort==='name')found.sort((a,b)=>a.name.localeCompare(b.name));else found.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
   const shown=found.slice(0,visibleLimit);
   catalogStatus.textContent=found.length.toLocaleString()+' matching apps';
-  catalogSources.textContent=loadedSources+' of '+catalogSourcesTotal+' catalogs ready';
+  sourceStatus.textContent=loadedSources+' of '+catalogSources.length+' catalogs ready';
   results.innerHTML=shown.map(app=>'<article class="library-app"><img class="library-app-icon" src="'+safeText(app.icon||'isign-mark.svg')+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.src=\'isign-mark.svg\'"><div class="library-app-info"><div class="library-app-heading"><h3>'+safeText(app.name)+'</h3><span class="library-version">'+safeText(app.version?'v'+app.version:'Version n/a')+'</span></div><p>'+safeText(app.developer||app.subtitle||'Community upload')+'</p><div class="library-app-details"><span>'+safeText(app.sourceName)+'</span><span>'+formatSize(app.size)+'</span></div></div>'+(app.download?'<a class="library-get" href="'+safeText(app.download)+'" target="_blank" rel="noopener noreferrer">Get IPA</a>':'<a class="library-get" href="'+safeText(app.website)+'" target="_blank" rel="noopener noreferrer">View</a>')+'</article>').join('');
   if(!found.length)results.innerHTML='<div class="library-empty">No apps found. Try another search or choose a different library.</div>';
   moreWrap.hidden=found.length<=visibleLimit;
   if(moreButton)moreButton.textContent='Load more ('+Math.min(48,found.length-visibleLimit)+' next)';
  }
- const catalogSourcesTotal=catalogSources?.textContent?3:3;
  async function loadCatalogSource(source){
   try{const response=await fetch(source.url,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();const apps=Array.isArray(data.apps)?data.apps:[];return apps.map(app=>normalizeApp(app,source));}
   catch(error){return {error:true,source:source.id};}
@@ -66,7 +65,7 @@
   const loaded=await Promise.all(catalogSources.map(loadCatalogSource));
   for(let i=0;i<loaded.length;i++){if(Array.isArray(loaded[i])){catalogApps.push(...loaded[i]);loadedSources++;}}
   catalogApps=dedupeApps(catalogApps);
-  catalogSources.textContent=loadedSources+' of '+catalogSources.length+' catalogs ready';
+  sourceStatus.textContent=loadedSources+' of '+catalogSources.length+' catalogs ready';
   if(loadedSources===0){catalogStatus.textContent='The catalogs could not be reached from this browser.';results.innerHTML='<div class="library-empty">Live catalog connection failed. Open one of the source libraries above to browse its own listings.</div>';return;}
   renderCatalog();
   if(loadedSources<catalogSources.length){const failed=catalogSources.filter((s,i)=>loaded[i]?.error).map(s=>s.name);catalogSources.title='Unavailable: '+failed.join(', ');}
