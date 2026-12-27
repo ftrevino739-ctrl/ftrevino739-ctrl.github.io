@@ -353,3 +353,47 @@ body{background:#0d1117!important;color:#e6edf3!important}
 @media(max-width:900px){.library-providers{grid-template-columns:repeat(2,minmax(0,1fr))}.library-toolbar{grid-template-columns:1fr 1fr}.library-search{grid-column:1/-1}}
 @media(max-width:680px){.library-providers{grid-template-columns:1fr 1fr}.library-toolbar{grid-template-columns:1fr}.library-search{grid-column:auto}.library-results{grid-template-columns:1fr}.library-footer{flex-direction:column}.library-panel{padding:13px}.library-provider{padding:12px}.library-provider img{width:36px;height:36px;flex-basis:36px}.library-app{gap:9px}.library-app-icon{width:38px;height:38px;flex-basis:38px}}
 @media(max-width:390px){.library-providers{grid-template-columns:1fr}.library-app{align-items:flex-start}.library-get{padding:7px 8px}}
+
+/* iSign refinement: quiet branding, no OTA installer, free-standing 360° device. */
+.tool-icon{display:grid!important;place-items:center;width:42px;height:42px;color:#d8e1e9!important}
+.tool-icon img,.tool-icon svg{display:block;width:100%;height:100%;object-fit:contain}
+.section-brand{display:inline-flex;align-items:center;gap:10px}
+.section-brand img{width:28px;height:28px;object-fit:contain}
+.window-sidebar img{width:28px;height:28px;object-fit:contain;margin-bottom:16px}
+.info-mark{display:grid;place-items:center}
+.info-mark img{width:44px;height:44px;object-fit:contain}
+.phone-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:590px;perspective:1400px;cursor:grab;touch-action:pan-y;user-select:none}
+.phone-stage.is-dragging{cursor:grabbing}
+.phone-3d{position:relative;width:230px;height:470px;transform-style:preserve-3d;will-change:transform;pointer-events:none;transition:transform .04s linear}
+.phone-front,.phone-back,.phone-side,.phone-top,.phone-bottom{position:absolute;box-sizing:border-box;border:2px solid #77818b;background:linear-gradient(135deg,#303943,#080b0f 45%,#56616c);border-radius:37px;backface-visibility:hidden}
+.phone-front,.phone-back{inset:0}
+.phone-front{transform:translateZ(10px);padding:8px;background:linear-gradient(145deg,#65717c,#10151a 35%,#66727d)}
+.phone-back{transform:rotateY(180deg) translateZ(10px);background:linear-gradient(135deg,#9aa3aa,#272f37 38%,#11161b 75%,#77818a);overflow:hidden}
+.phone-screen{position:relative;width:100%;height:100%;border-radius:29px;overflow:hidden;background:#070a0e}
+.phone-island{position:absolute;z-index:3;top:12px;left:50%;width:76px;height:22px;transform:translateX(-50%);border-radius:20px;background:#020304}
+.phone-wallpaper{position:absolute;inset:0;background:radial-gradient(ellipse at 35% 28%,#d5dce2 0,#66727e 20%,transparent 44%),radial-gradient(ellipse at 70% 68%,#6c7884 0,#202b35 38%,transparent 64%),linear-gradient(145deg,#080d13,#303b47 55%,#070a0e)}
+.phone-wallpaper span,.phone-wallpaper i{position:absolute;display:block;width:155px;height:230px;left:38px;top:100px;border-radius:48% 52% 42% 58%;background:linear-gradient(130deg,#dfe4e8aa,#71808e22 60%);filter:blur(1px);transform:rotate(34deg)}
+.phone-wallpaper i{left:-65px;top:190px;width:220px;height:190px;background:linear-gradient(130deg,#9ca8b488,#10182022);transform:rotate(-38deg)}
+.phone-dock{position:absolute;bottom:14px;left:18px;right:18px;height:48px;border-radius:18px;background:#c6d0d52b;display:flex;align-items:center;justify-content:space-evenly;backdrop-filter:blur(10px)}
+.phone-dock b{width:27px;height:27px;border-radius:8px;background:linear-gradient(145deg,#e8edf1,#687987)}
+.phone-camera{position:absolute;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#8797a6 0 8%,#1b2632 20%,#05080c 57%,#9ca6ae 64%,#303941 74%);border:3px solid #9ba5ad;box-shadow:0 2px 7px #0008}
+.camera-a{top:27px;left:24px}.camera-b{top:94px;left:24px}.camera-c{top:27px;left:91px}
+.phone-flash{position:absolute;top:105px;left:103px;width:16px;height:16px;border-radius:50%;background:#e4e8e9;box-shadow:0 0 0 3px #7f8992}
+.phone-mark{position:absolute;top:54%;left:50%;transform:translate(-50%,-50%);font:500 12px var(--body);letter-spacing:.12em;color:#d6dce0}
+.phone-side{top:30px;bottom:30px;width:20px;border-radius:10px;background:linear-gradient(90deg,#1b2229,#aab3bb,#303941)}
+.phone-left{left:-10px;transform:rotateY(-90deg) translateZ(0)}
+.phone-right{right:-10px;transform:rotateY(90deg) translateZ(0)}
+.phone-top,.phone-bottom{left:24px;right:24px;height:20px;border-radius:10px}
+.phone-top{top:-10px;transform:rotateX(90deg)}.phone-bottom{bottom:-10px;transform:rotateX(-90deg)}
+.phone-hint{position:absolute;bottom:28px;font-size:9px;letter-spacing:.2em;color:#8e9ba8;pointer-events:none}
+.model-frame,.model-credit,.orbit,.float-label{display:none!important}
+@media(max-width:900px){.phone-stage{min-height:480px}.phone-3d{width:190px;height:390px}.phone-camera{width:43px;height:43px}.camera-b{top:80px}.camera-c{left:77px}.phone-side{top:26px;bottom:26px}.phone-mark{font-size:10px}}
+@media(max-width:680px){.phone-stage{min-height:430px;grid-row:1}.opening-object{min-height:430px}.phone-3d{width:168px;height:344px}.phone-front{border-radius:30px;padding:7px}.phone-back{border-radius:30px}.phone-screen{border-radius:23px}.phone-island{width:64px;height:19px}.phone-camera{width:38px;height:38px}.camera-b{top:72px}.camera-c{left:68px}.phone-flash{top:86px;left:84px}.phone-wallpaper span{left:26px;width:120px}.phone-wallpaper i{left:-55px;width:175px}}
+/* Signer service interface */
+.signer-form label{display:flex;flex-direction:column;gap:9px}
+.signer-form input[type=file]{max-width:100%;color:#b9c4ce;font-size:11px}
+.signer-form input[type=password]{width:100%;padding:13px 14px;background:#0d131a;border:1px solid #303b47;border-radius:8px;color:#edf2f7}
+.signer-form input:focus-visible,.signer-form button:focus-visible{outline:2px solid #91a6ba;outline-offset:3px}
+.signer-form button:disabled{opacity:.5;cursor:not-allowed}
+#signer-note{min-height:30px}
+:root[data-theme="light"] .signer-form input[type=password]{background:#f7f9fb;color:#243342;border-color:#d5dee6}
