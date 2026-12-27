@@ -11,10 +11,43 @@
  const chapters=[{title:'Your iOS tools,<br><em>in sync.</em>',desc:'A simple path from finding an app to preparing it for your device.',win:'Discover apps',cta:'Browse sources '},{title:'Your identity.<br><em>Your control.</em>',desc:'Prepare your app with a signing identity and provisioning profile you are authorized to use.',win:'Prepare signing',cta:'Select your files '},{title:'Ready for your<br><em>device.</em>',desc:'Install signed apps and configure encrypted DNS with clear, practical tools.',win:'Install & configure',cta:'Open device tools '}];
  function updateStory(){if(!story)return;const r=story.getBoundingClientRect(),travel=story.offsetHeight-innerHeight,p=Math.max(0,Math.min(1,-r.top/Math.max(1,travel))),n=Math.min(2,Math.floor(p*3)),c=chapters[n];title.innerHTML=c.title;desc.textContent=c.desc;count.textContent=String(n+1).padStart(2,'0');wt.textContent=c.win;wc.textContent=c.cta;$$('.story-steps span').forEach((el,i)=>el.classList.toggle('active',i===n));if(progress)progress.style.width=(p*100)+'%';}
  if(!reduce){window.addEventListener('scroll',updateStory,{passive:true});updateStory();}
- const meta=(id,label)=>{const input=$('#'+id),out=$('#'+label);input?.addEventListener('change',()=>{const f=input.files?.[0];out.textContent=f?f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB':'No file selected';});};
+ const meta=(id,label)=>{const input=$('#'+id),out=$('#'+label);input?.addEventListener('change',()=>{const f=input.files?.[0];if(out)out.textContent=f?f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB':'No file selected';});};
  meta('ipa-file','ipa-meta');meta('cert-file','cert-meta');meta('profile-file','profile-meta');
- const manifest=$('#manifest-url'),install=$('#install-button'),installNote=$('#install-note');
- install?.addEventListener('click',()=>{const raw=(manifest.value||'').trim();try{const u=new URL(raw);if(u.protocol!=='https:'||!/\.plist(?:$|[?#])/i.test(u.pathname+u.search))throw 0;window.location.href='itms-services://?action=download-manifest&url='+encodeURIComponent(u.href);installNote.textContent='Opening the iOS installation request. If nothing happens, open this page in Safari on your iPhone or iPad.';}catch{installNote.textContent='Enter a valid HTTPS URL ending in manifest.plist. The manifest must reference a signed IPA hosted over HTTPS.';}});
+ const signerForm=$('#signer-form'),signButton=$('#sign-button'),signerState=$('#signer-engine-state'),signerTitle=$('#signer-status-title'),signerDetail=$('#signer-status-detail'),signerNote=$('#signer-note');
+ const signerEndpoint=String(window.ISIGN_SIGNER_ENDPOINT||'').trim();
+ if(signerEndpoint){if(signButton){signButton.disabled=false;signButton.textContent='Sign IPA';}if(signerState)signerState.textContent='CONNECTED';if(signerTitle)signerTitle.textContent='Signing server configured';if(signerDetail)signerDetail.textContent='Files are sent to your configured PHP server only after you submit.';}
+ signerForm?.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!signerEndpoint){if(signerNote)signerNote.textContent='Set ISIGN_SIGNER_ENDPOINT in signer-config.js after deploying php/sign.php.';return;}
+  const ipa=$('#ipa-file')?.files?.[0],cert=$('#cert-file')?.files?.[0],profile=$('#profile-file')?.files?.[0],password=$('#cert-password')?.value||'',token=$('#signer-token')?.value||'';
+  if(!ipa||!cert||!profile||!password){if(signerNote)signerNote.textContent='Select the IPA, certificate, profile and certificate password.';return;}
+  const data=new FormData();data.append('ipa',ipa);data.append('certificate',cert);data.append('profile',profile);data.append('password',password);
+  if(signButton){signButton.disabled=true;signButton.textContent='Signing…';}
+  if(signerState)signerState.textContent='WORKING';
+  if(signerNote)signerNote.textContent='Uploading files and signing on the PHP server. Keep this page open.';
+  try{
+   const headers={};if(token)headers.Authorization='Bearer '+token;
+   const response=await fetch(signerEndpoint,{method:'POST',body:data,headers});
+   if(!response.ok){let message='Signing failed ('+response.status+').';try{const body=await response.json();message=body.error||message;}catch{}throw new Error(message);}
+   const blob=await response.blob();if(!blob.size)throw new Error('The server returned an empty file.');
+   const disposition=response.headers.get('Content-Disposition')||'',match=disposition.match(/filename="?([^";]+)"?/i),filename=match?.[1]||'iSign-signed.ipa';
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   if(signerState)signerState.textContent='COMPLETE';if(signerTitle)signerTitle.textContent='IPA signed';if(signerDetail)signerDetail.textContent='The signed IPA was downloaded.';if(signerNote)signerNote.textContent='Signing completed. Keep your certificate private and revoke it if it is exposed.';
+  }catch(error){if(signerState)signerState.textContent='ERROR';if(signerNote)signerNote.textContent=error.message||'Could not reach the signing server.';}
+  finally{if(signButton){signButton.disabled=false;signButton.textContent='Sign IPA';}}
+ });
+ // PHP signing service. Configure window.ISIGN_SIGNER_ENDPOINT in signer-config.js.
+ // The device model only rotates horizontally; no zoom, focus, or blur controls.
+ const phone=$('#phone-3d'),stage=$('.phone-stage');
+ if(phone&&stage){
+  let dragging=false,lastX=0,rotation=18;
+  const paint=()=>phone.style.transform='rotateY('+rotation+'deg) rotateX(-7deg)';
+  paint();
+  stage.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;stage.setPointerCapture?.(e.pointerId);stage.classList.add('is-dragging');});
+  stage.addEventListener('pointermove',e=>{if(!dragging)return;rotation+= (e.clientX-lastX)*.65;lastX=e.clientX;paint();});
+  const stop=()=>{dragging=false;stage.classList.remove('is-dragging');};
+  stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);stage.addEventListener('lostpointercapture',stop);
+ }
  // Theme switcher — preference stays on this device.
  const themeButton=$('#theme-toggle');
  const savedTheme=localStorage.getItem('isign-theme');
