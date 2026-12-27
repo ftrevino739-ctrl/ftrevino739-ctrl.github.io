@@ -7,7 +7,7 @@ services:
     dockerfilePath: ./php/Dockerfile
     dockerContext: ./php
     healthCheckPath: /health.php
-    autoDeploy: true
+    autoDeployTrigger: off
     envVars:
       - key: ISIGN_SIGNER_TOKEN
         generateValue: true
