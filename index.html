@@ -18,7 +18,7 @@
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
     <a class="brand" href="#top" aria-label="iSign home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M10 9.5h20v5H15v4.2h10.8c4.4 0 7.2 2.5 7.2 6.2v.8c0 4.2-3.1 6.8-7.7 6.8H8v-5h17.1c1.8 0 2.9-.7 2.9-2v-.3c0-1.1-.9-1.7-2.6-1.7H14.8C10.3 23.5 8 21 8 17.4v-.7c0-4.3 2.7-7.2 7-7.2" fill="currentColor"/><path d="M7 5h26v30H7z" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".25"/></svg></span><span>iSign</span></a>
-    <nav aria-label="Main navigation"><a href="#apps">IPA Library</a><a href="#signer">IPA Signer</a><a href="#dns">DNS</a><a href="#guides">Guides</a></nav>
+    <nav aria-label="Main navigation"><a href="#apps-list">IPA Sources</a><a href="#signer">IPA Signer</a><a href="#dns">DNS</a><a href="#guides">Guides</a></nav>
     <a class="nav-cta" href="#signer">Open signer <span>↗</span></a>
     <button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
   </header>
@@ -67,7 +67,7 @@
       <div class="platform-heading reveal"><h2>Your iOS toolkit.<br><em>One destination.</em></h2><p>Explore the tools around signing, installation and device setup. Each section is designed to be useful without pretending unfinished services are live.</p></div>
       <div class="platform-grid">
         <a class="platform-card reveal" href="#signer"><span class="platform-index">01</span><span class="platform-icon">⇧</span><h3>IPA Signer</h3><p>Prepare an IPA with a certificate and profile you control.</p><b>Explore signer ↗</b></a>
-        <a class="platform-card reveal" href="#apps-list"><span class="platform-index">02</span><span class="platform-icon">▦</span><h3>IPA Library</h3><p>A curated directory for app releases, versions and source links.</p><b>Browse library ↗</b></a>
+        <a class="platform-card reveal" href="#apps-list"><span class="platform-index">02</span><span class="platform-icon">▦</span><h3>IPA Sources</h3><p>Browse established third-party IPA catalogs from one place.</p><b>Browse sources ↗</b></a>
         <a class="platform-card reveal" href="#dns"><span class="platform-index">03</span><span class="platform-icon">⌁</span><h3>iSign DNS</h3><p>DNS setup notes, resolver profiles and privacy guidance.</p><b>Explore DNS ↗</b></a>
         <a class="platform-card reveal" href="#direct-install"><span class="platform-index">04</span><span class="platform-icon">↗</span><h3>Direct Install</h3><p>Learn how signed app installation works on supported devices.</p><b>Installation guide ↗</b></a>
       </div>
@@ -96,8 +96,28 @@
       </div>
     </section>
     <section class="library-section section-wrap" id="apps-list">
-      <div class="section-kicker reveal">08 / APP DIRECTORY</div><div class="library-heading reveal"><h2>Discover apps.<br><em>Keep sources clear.</em></h2><p>Directory structure ready for curated entries. We will add app metadata and verified source links as they are reviewed.</p></div>
-      <div class="library-empty reveal"><span>▦</span><b>Library is being prepared</b><small>No IPA files are hosted here yet. App entries will include version, source, checksum when available, and compatibility notes.</small></div>
+      <div class="section-kicker reveal">08 / IPA SOURCES</div>
+      <div class="library-heading reveal"><h2>Find your next app.<br><em>Choose a source.</em></h2><p>Browse catalogs maintained by their respective communities. iSign links to the original source; downloads and files remain hosted by those providers.</p></div>
+      <div class="source-toolbar reveal"><span class="source-live"><i></i> EXTERNAL CATALOGS</span><span class="source-caption">Open a catalog to search apps and choose an available IPA version.</span></div>
+      <div class="source-grid">
+        <article class="source-card reveal">
+          <div class="source-card-top"><div class="source-logo alan-logo">AG</div><span class="source-tag">COMMUNITY CATALOG</span></div>
+          <h3>Alan’s Gigantic Repo</h3><p>A searchable collection of iOS apps, utilities, games and community builds.</p>
+          <div class="source-actions"><a class="source-primary" href="https://fastsign.dev/" target="_blank" rel="noopener noreferrer">Browse IPAs <span>↗</span></a><a class="source-secondary" href="https://raw.githubusercontent.com/R0GUEEE/sidestore-sources/main/sources/fastsign.json" target="_blank" rel="noopener noreferrer">Repo JSON</a></div>
+        </article>
+        <article class="source-card reveal">
+          <div class="source-card-top"><div class="source-logo testers-logo">AT</div><span class="source-tag">OFFICIAL SOURCE</span></div>
+          <h3>AppTesters</h3><p>AppTesters’ app library and repository. The provider publishes a source for compatible sideloading managers.</p>
+          <div class="source-actions"><a class="source-primary" href="https://apps.apptesters.org/" target="_blank" rel="noopener noreferrer">Browse App Store <span>↗</span></a><button class="source-secondary copy-source" type="button" data-copy="https://repository.apptesters.org/">Copy repo URL</button></div>
+          <small class="source-url">repository.apptesters.org</small>
+        </article>
+        <article class="source-card reveal">
+          <div class="source-card-top"><div class="source-logo ipamtk-logo">IPA</div><span class="source-tag">EXTERNAL LIBRARY</span></div>
+          <h3>IPAOMTK</h3><p>Third-party IPA library for browsing iPhone and iPad app packages. Check each listing and its source before installing.</p>
+          <div class="source-actions"><a class="source-primary" href="https://ipaomtk.com/" target="_blank" rel="noopener noreferrer">Visit IPAOMTK <span>↗</span></a><a class="source-secondary" href="https://t.me/IPAOMTK" target="_blank" rel="noopener noreferrer">Telegram ↗</a></div>
+        </article>
+      </div>
+      <div class="source-footnote reveal"><b>Before installing:</b> These are independent third-party sources, not Apple or iSign. Review the app version, developer, permissions and integrity where possible. Modified apps can contain unexpected code or violate a service’s terms. Avoid entering your primary Apple ID or sensitive account credentials into untrusted builds. iSign does not host or verify these files.</div>
     </section>
     <section class="guides-section section-wrap" id="guides">
       <div class="section-kicker reveal">09 / LEARN</div><h2 class="reveal">A better way to<br><em>understand sideloading.</em></h2>

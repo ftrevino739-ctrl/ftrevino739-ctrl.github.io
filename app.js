@@ -19,6 +19,19 @@
     nav.classList.remove('open');
     toggle?.setAttribute('aria-expanded', 'false');
   }));
+  document.querySelectorAll('.copy-source').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const value = button.dataset.copy;
+      const original = button.textContent;
+      try {
+        await navigator.clipboard.writeText(value);
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = value;
+      }
+      window.setTimeout(() => { button.textContent = original; }, 1800);
+    });
+  });
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 })();
