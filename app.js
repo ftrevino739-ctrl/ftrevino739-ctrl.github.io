@@ -3,6 +3,7 @@
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const nav=$('#site-nav'),menu=$('.menu-toggle');
  menu?.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'){nav?.classList.remove('open');menu?.setAttribute('aria-expanded','false');}});
  $$('#site-nav a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu?.setAttribute('aria-expanded','false');}));
  const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}}),{threshold:.12,rootMargin:'0px 0px -30px 0px'});
  $$('.reveal').forEach(el=>observer.observe(el));
@@ -14,10 +15,38 @@
  meta('ipa-file','ipa-meta');meta('cert-file','cert-meta');meta('profile-file','profile-meta');
  const manifest=$('#manifest-url'),install=$('#install-button'),installNote=$('#install-note');
  install?.addEventListener('click',()=>{const raw=(manifest.value||'').trim();try{const u=new URL(raw);if(u.protocol!=='https:'||!/\.plist(?:$|[?#])/i.test(u.pathname+u.search))throw 0;window.location.href='itms-services://?action=download-manifest&url='+encodeURIComponent(u.href);installNote.textContent='Opening the iOS installation request. If nothing happens, open this page in Safari on your iPhone or iPad.';}catch{installNote.textContent='Enter a valid HTTPS URL ending in manifest.plist. The manifest must reference a signed IPA hosted over HTTPS.';}});
- const resolvers={cloudflare:{label:'Cloudflare 1.1.1.1',url:'https://cloudflare-dns.com/dns-query',ips:['1.1.1.1','1.0.0.1']},quad9:{label:'Quad9 Secure DNS',url:'https://dns.quad9.net/dns-query',ips:['9.9.9.9','149.112.112.112']},google:{label:'Google Public DNS',url:'https://dns.google/dns-query',ips:['8.8.8.8','8.8.4.4']}};
- const esc=s=>String(s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
- function profile(name,r){const id='com.isign.dns.'+Date.now(),uuid=()=>crypto.randomUUID(),arr=r.ips.map(x=>'<string>'+esc(x)+'</string>').join('');return '<?xml version="1.0" encoding="UTF-8"?>'+'<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>PayloadContent</key><array><dict><key>DNSSettings</key><dict><key>DNSProtocol</key><string>HTTPS</string><key>ServerURL</key><string>'+esc(r.url)+'</string><key>ServerAddresses</key><array>'+arr+'</array></dict><key>PayloadDescription</key><string>Encrypted DNS using '+esc(r.label)+'</string><key>PayloadDisplayName</key><string>'+esc(name)+'</string><key>PayloadIdentifier</key><string>'+id+'.settings</string><key>PayloadType</key><string>com.apple.dnsSettings.managed</string><key>PayloadUUID</key><string>'+uuid()+'</string><key>PayloadVersion</key><integer>1</integer></dict></array><key>PayloadDescription</key><string>iSign encrypted DNS configuration</string><key>PayloadDisplayName</key><string>'+esc(name)+'</string><key>PayloadIdentifier</key><string>'+id+'</string><key>PayloadRemovalDisallowed</key><false/><key>PayloadType</key><string>Configuration</string><key>PayloadUUID</key><string>'+uuid()+'</string><key>PayloadVersion</key><integer>1</integer></dict></plist>';}
- $('#dns-download')?.addEventListener('click',()=>{const provider=$('#dns-provider').value,r=resolvers[provider],name=$('#dns-name').value.trim()||'iSign DNS',blob=new Blob([profile(name,r)],{type:'application/x-apple-aspen-config'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='isign-'+provider+'-dns.mobileconfig';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#dns-note').textContent='Profile generated for '+r.label+'. On iOS, open the downloaded file and finish installation in Settings → Profile Downloaded.';});
+ // Theme switcher — preference stays on this device.
+ const themeButton=$('#theme-toggle');
+ const savedTheme=localStorage.getItem('isign-theme');
+ if(savedTheme==='light') document.documentElement.dataset.theme='light';
+ function syncThemeButton(){if(!themeButton)return;const light=document.documentElement.dataset.theme==='light';themeButton.setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');themeButton.title=light?'Switch to dark mode':'Switch to light mode';}
+ syncThemeButton();
+ themeButton?.addEventListener('click',()=>{const light=document.documentElement.dataset.theme!=='light';if(light){document.documentElement.dataset.theme='light';localStorage.setItem('isign-theme','light');}else{delete document.documentElement.dataset.theme;localStorage.setItem('isign-theme','dark');}syncThemeButton();});
+ // Searchable IPA catalog loaded directly from its public AltStore-compatible source.
+ const catalogUrl='https://raw.githubusercontent.com/KB01111/Sideload-Sources/main/source.json';
+ const searchInput=$('#ipa-search'),categorySelect=$('#ipa-category'),results=$('#catalog-results'),catalogStatus=$('#catalog-status');
+ let catalogApps=[];
+ const categoryNames={games:'Games',utilities:'Utilities',developer:'Developer tools',entertainment:'Entertainment',music:'Music',social:'Social',books:'Books & reading'};
+ const safeText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const formatSize=bytes=>bytes?bytes>=1073741824?(bytes/1073741824).toFixed(1)+' GB':Math.round(bytes/1048576)+' MB':'Size unavailable';
+ function renderCatalog(){
+  if(!results)return;
+  const term=(searchInput?.value||'').trim().toLowerCase(),category=categorySelect?.value||'';
+  const found=catalogApps.filter(app=>(!category||app.category===category)&&(!term||[app.name,app.developerName,app.bundleIdentifier,app.subtitle,app.localizedDescription].join(' ').toLowerCase().includes(term)));
+  catalogStatus.textContent=catalogApps.length?found.length+' of '+catalogApps.length+' apps':'No catalog data loaded';
+  results.innerHTML=found.slice(0,60).map(app=>'<article class="ipa-result"><img class="ipa-icon" src="'+safeText(app.iconURL||'isign-mark.svg')+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.src=\'isign-mark.svg\'"><div class="ipa-result-main"><div class="ipa-result-top"><h3>'+safeText(app.name)+'</h3><span>'+safeText(app.version||'Version n/a')+'</span></div><p>'+safeText(app.subtitle||app.developerName||'iOS app')+'</p><small>'+safeText(app.developerName||'Community')+' · iOS '+safeText(app.minOSVersion||'n/a')+'+ · '+formatSize(app.size)+'</small></div><a class="ipa-download" href="'+safeText(app.downloadURL||'#')+'" target="_blank" rel="noopener noreferrer">IPA ↗</a></article>').join('');
+  if(!found.length)results.innerHTML='<div class="catalog-empty">No apps match that search. Try another name or category.</div>';
+  if(found.length>60)catalogStatus.textContent='Showing 60 of '+found.length+' matches';
+ }
+ async function loadCatalog(){
+  if(!results)return;
+  try{const response=await fetch(catalogUrl,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();catalogApps=Array.isArray(data.apps)?data.apps:[];renderCatalog();if(!catalogApps.length)throw new Error('Empty app list');}
+  catch(error){catalogStatus.textContent='Could not load the live catalog. Open the source catalog directly.';results.innerHTML='<a class="catalog-fallback" href="https://kb01111.github.io/Sideload-Sources/" target="_blank" rel="noopener noreferrer">Open searchable IPA catalog ↗</a>';}
+ }
+ searchInput?.addEventListener('input',renderCatalog);
+ categorySelect?.addEventListener('change',renderCatalog);
+ loadCatalog();
+ document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();searchInput?.focus();}});
  $$('.copy-button').forEach(b=>b.addEventListener('click',async()=>{const old=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied';}catch{b.textContent=b.dataset.copy;}setTimeout(()=>b.textContent=old,1800);}));
  $('#year').textContent=new Date().getFullYear();
 })();
