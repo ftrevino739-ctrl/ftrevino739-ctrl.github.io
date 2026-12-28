@@ -13,7 +13,9 @@
  if(!reduce){window.addEventListener('scroll',updateStory,{passive:true});updateStory();}
  const meta=(id,label)=>{const input=$('#'+id),out=$('#'+label);input?.addEventListener('change',()=>{const f=input.files?.[0];if(out)out.textContent=f?f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB':'No file selected';});};
  meta('ipa-file','ipa-meta');meta('cert-file','cert-meta');meta('profile-file','profile-meta');
- const signerForm=$('#signer-form'),signButton=$('#sign-button'),signerState=$('#signer-engine-state'),signerTitle=$('#signer-status-title'),signerDetail=$('#signer-status-detail'),signerNote=$('#signer-note');
+ const signerForm=$('#signer-form'),signButton=$('#sign-button'),signerState=$('#signer-engine-state'),signerTitle=$('#signer-status-title'),signerDetail=$('#signer-status-detail'),signerNote=$('#signer-note'),shareSignedButton=$('#share-signed-ipa');let signedIPAFile=null;
+ shareSignedButton?.addEventListener('click',async()=>{if(!signedIPAFile)return;try{if(navigator.canShare?.({files:[signedIPAFile]})&&navigator.share){await navigator.share({files:[signedIPAFile],title:'iSign signed IPA'});if(signerNote)signerNote.textContent='Choose Save to Files or AirDrop in the share sheet.';}else{const url=URL.createObjectURL(signedIPAFile),a=document.createElement('a');a.href=url;a.download=signedIPAFile.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);if(signerNote)signerNote.textContent='File sharing is unavailable here; the signed IPA was downloaded again.';}}catch(error){if(error.name!=='AbortError'&&signerNote)signerNote.textContent=error.message||'Could not open the share sheet.';}});
+
  const signerEndpoint=String(window.ISIGN_SIGNER_ENDPOINT||'').trim();
  if(signerEndpoint){if(signButton){signButton.disabled=false;signButton.textContent='Sign IPA';}if(signerState)signerState.textContent='CONNECTED';if(signerTitle)signerTitle.textContent='Signing server configured';if(signerDetail)signerDetail.textContent='Files are sent to your configured PHP server only after you submit.';}
  signerForm?.addEventListener('submit',async event=>{
@@ -31,6 +33,7 @@
    if(!response.ok){let message='Signing failed ('+response.status+').';try{const body=await response.json();message=body.error||message;}catch{}throw new Error(message);}
    const blob=await response.blob();if(!blob.size)throw new Error('The server returned an empty file.');
    const disposition=response.headers.get('Content-Disposition')||'',match=disposition.match(/filename="?([^";]+)"?/i),filename=match?.[1]||'iSign-signed.ipa';
+   signedIPAFile=new File([blob],filename,{type:'application/octet-stream'});if(shareSignedButton)shareSignedButton.hidden=false;
    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
    if(signerState)signerState.textContent='COMPLETE';if(signerTitle)signerTitle.textContent='IPA signed';if(signerDetail)signerDetail.textContent='The signed IPA was downloaded.';if(signerNote)signerNote.textContent='Signing completed. Keep your certificate private and revoke it if it is exposed.';
   }catch(error){if(signerState)signerState.textContent='ERROR';if(signerNote)signerNote.textContent=error.message||'Could not reach the signing server.';}
