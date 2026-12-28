@@ -23,12 +23,12 @@
  function renderCertificateReport(data){
   if(!verifyReport)return;
   const status=data.overall_status||'unverified',labels={valid:'VALID',revoked:'REVOKED',expired:'EXPIRED',unverified:'NOT VERIFIED'};
-  const cert=data.certificate||{},profile=data.provisioning_profile||{},fmt=x=>x?.date?new Date(x.date).toLocaleString():'Unavailable';
+  const cert=data.certificate||{},profile=data.provisioning_profile||{},fmt=x=>{if(!x?.date)return 'Unavailable';const days=Number(x.days_remaining);const state=x.status==='expired'?'expired '+Math.abs(days)+' days ago':(Number.isFinite(days)?days+' days remaining':x.status);return new Date(x.date).toLocaleString()+' · '+state;};
   const row=(label,value)=>'<div class="certificate-row"><span>'+label+'</span><b>'+String(value??'Unavailable').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b></div>';
   verifyReport.hidden=false;verifyReport.dataset.status=status;
   verifyReport.innerHTML='<div class="certificate-report-heading"><strong>'+labels[status]+'</strong><span>Checked '+new Date(data.checked_at||Date.now()).toLocaleString()+'</span></div>'+
    row('Certificate',cert.common_name||'Unnamed identity')+row('Issuer',Array.isArray(cert.issuer?.CN)?cert.issuer.CN.join(', '):(cert.issuer?.CN||'Unavailable'))+
-   row('Certificate expires',fmt(cert.expires))+row('Revocation check',cert.revocation?.status||'unknown')+
+   row('Valid from',fmt(cert.valid_from))+row('Certificate expires',fmt(cert.expires))+row('Serial number',cert.serial_number||'Unavailable')+row('Revocation check',cert.revocation?.status||'unknown')+
    row('Revocation detail',cert.revocation?.detail||'No trusted OCSP response')+
    row('Profile expires',fmt(profile.expiration))+row('Profile signature',profile.signature_status||'unverified')+
    row('App identifier',profile.application_identifier||'Unavailable')+
