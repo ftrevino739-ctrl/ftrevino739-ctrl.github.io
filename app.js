@@ -20,8 +20,8 @@
   event.preventDefault();
   if(!signerEndpoint){if(signerNote)signerNote.textContent='Set ISIGN_SIGNER_ENDPOINT in signer-config.js after deploying php/sign.php.';return;}
   const ipa=$('#ipa-file')?.files?.[0],cert=$('#cert-file')?.files?.[0],profile=$('#profile-file')?.files?.[0],password=$('#cert-password')?.value||'',token=$('#signer-token')?.value||'';
-  if(!ipa||!cert||!profile||!password){if(signerNote)signerNote.textContent='Select the IPA, certificate, profile and certificate password.';return;}
-  const data=new FormData();data.append('ipa',ipa);data.append('certificate',cert);data.append('profile',profile);data.append('password',password);
+  if(!ipa||!cert||!profile){if(signerNote)signerNote.textContent='Select the IPA, certificate and provisioning profile.';return;}
+  const data=new FormData();data.append('ipa',ipa);data.append('certificate',cert);data.append('profile',profile);data.append('password',password);const bundleId=$('#bundle-id')?.value?.trim()||'',bundleName=$('#bundle-name')?.value?.trim()||'';if(bundleId)data.append('bundle_id',bundleId);if(bundleName)data.append('bundle_name',bundleName);
   if(signButton){signButton.disabled=true;signButton.textContent='Signing…';}
   if(signerState)signerState.textContent='WORKING';
   if(signerNote)signerNote.textContent='Uploading files and signing on the PHP server. Keep this page open.';
