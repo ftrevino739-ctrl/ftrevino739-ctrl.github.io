@@ -17,7 +17,7 @@ function navigate(page) {
   sidebar.classList.remove('open');
   mobileMenu?.setAttribute('aria-expanded','false');
   if(page==='library' && !state.loaded && !state.loading) loadLibrary();
-  window.scrollTo({top:0,behavior:'instant'});
+  window.scrollTo({top:0,behavior:'auto'});
 }
 function routeFromHash(){navigate((location.hash||'#overview').slice(1));}
 $$('[data-page]').forEach(link=>link.addEventListener('click',event=>{
