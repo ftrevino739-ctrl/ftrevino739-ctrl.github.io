@@ -402,3 +402,16 @@ body{background:#0d1117!important;color:#e6edf3!important}
 .signer-form input[type="text"]{width:100%;padding:13px 14px;background:#0d131a;border:1px solid #303b47;border-radius:8px;color:#edf2f7;font:12px var(--body)}
 .signer-form input[type="text"]:focus-visible{outline:2px solid #91a6ba;outline-offset:3px}
 :root[data-theme="light"] .signer-form input[type="text"]{background:#f7f9fb;color:#243342;border-color:#d5dee6}
+
+/* Certificate status report */
+.certificate-report{margin-top:14px;padding:16px;background:#101720;border:1px solid #354352;border-radius:10px;color:#dce5ed;font-size:11px;line-height:1.6}
+.certificate-report-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
+.certificate-report-heading strong{letter-spacing:.12em;font-size:12px}
+.certificate-report-heading span,.certificate-report-note{color:#94a3b2;font-size:10px}
+.certificate-row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid #293541}
+.certificate-row span{color:#91a0af}.certificate-row b{text-align:right;overflow-wrap:anywhere;font-weight:600}
+.certificate-report[data-status="valid"]{border-color:#557d68}.certificate-report[data-status="revoked"],.certificate-report[data-status="expired"]{border-color:#925d5d}.certificate-report[data-status="unverified"]{border-color:#8b754d}
+.certificate-report-note{margin:12px 0 0}
+:root[data-theme="light"] .certificate-report{background:#f8fafc;color:#263746;border-color:#d4dee7}
+:root[data-theme="light"] .certificate-row{border-color:#e0e6ec}
+:root[data-theme="light"] .certificate-row span,:root[data-theme="light"] .certificate-report-heading span,:root[data-theme="light"] .certificate-report-note{color:#66798b}
