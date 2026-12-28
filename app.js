@@ -19,7 +19,7 @@
 
  const verifyButton=$('#verify-certificate'),verifyReport=$('#certificate-report');
  const verifyEndpoint=String(window.ISIGN_VERIFY_ENDPOINT|| (signerEndpointFallback() )).trim();
- function signerEndpointFallback(){const configured=String(window.ISIGN_SIGNER_ENDPOINT||'').trim();return configured?configured.replace(/\\/?$/,'/verify.php'):'';}
+ function signerEndpointFallback(){const configured=String(window.ISIGN_SIGNER_ENDPOINT||'').trim();return configured?configured.replace(/\\/sign\\.php(?:\\?.*)?$/i,'/verify.php'):'';}
  function renderCertificateReport(data){
   if(!verifyReport)return;
   const status=data.overall_status||'unverified',labels={valid:'VALID',revoked:'REVOKED',expired:'EXPIRED',unverified:'NOT VERIFIED'};
