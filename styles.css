@@ -224,3 +224,12 @@ select{min-width:170px;padding:0 13px;border:1px solid var(--line);border-radius
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* Final icon and interaction refinements */
+.search-icon{display:grid;place-items:center;flex:0 0 18px}
+.search-icon svg{width:17px;height:17px}
+.fastsign-mark{border-radius:11px;background:#292b28;color:#e9e8e2;border:1px solid #3a3c36;font-family:Manrope,sans-serif}
+.dns-symbol svg{width:21px;height:21px}
+.nav-link:focus-visible,.quick-card:focus-visible,.button:focus-visible,.get-link:focus-visible,.text-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+input:focus-visible,select:focus-visible{outline:none}
+@media(min-width:721px){.sidebar{padding-top:23px}.brand{margin-bottom:38px}.main-column{min-width:0}}
