@@ -16,6 +16,39 @@
  const signerForm=$('#signer-form'),signButton=$('#sign-button'),signerState=$('#signer-engine-state'),signerTitle=$('#signer-status-title'),signerDetail=$('#signer-status-detail'),signerNote=$('#signer-note'),shareSignedButton=$('#share-signed-ipa');let signedIPAFile=null;
  shareSignedButton?.addEventListener('click',async()=>{if(!signedIPAFile)return;try{if(navigator.canShare?.({files:[signedIPAFile]})&&navigator.share){await navigator.share({files:[signedIPAFile],title:'iSign signed IPA'});if(signerNote)signerNote.textContent='Choose Save to Files or AirDrop in the share sheet.';}else{const url=URL.createObjectURL(signedIPAFile),a=document.createElement('a');a.href=url;a.download=signedIPAFile.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);if(signerNote)signerNote.textContent='File sharing is unavailable here; the signed IPA was downloaded again.';}}catch(error){if(error.name!=='AbortError'&&signerNote)signerNote.textContent=error.message||'Could not open the share sheet.';}});
 
+
+ const verifyButton=$('#verify-certificate'),verifyReport=$('#certificate-report');
+ const verifyEndpoint=String(window.ISIGN_VERIFY_ENDPOINT|| (signerEndpointFallback() )).trim();
+ function signerEndpointFallback(){const configured=String(window.ISIGN_SIGNER_ENDPOINT||'').trim();return configured?configured.replace(/\\/?$/,'/verify.php'):'';}
+ function renderCertificateReport(data){
+  if(!verifyReport)return;
+  const status=data.overall_status||'unverified',labels={valid:'VALID',revoked:'REVOKED',expired:'EXPIRED',unverified:'NOT VERIFIED'};
+  const cert=data.certificate||{},profile=data.provisioning_profile||{},fmt=x=>x?.date?new Date(x.date).toLocaleString():'Unavailable';
+  const row=(label,value)=>'<div class="certificate-row"><span>'+label+'</span><b>'+String(value??'Unavailable').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b></div>';
+  verifyReport.hidden=false;verifyReport.dataset.status=status;
+  verifyReport.innerHTML='<div class="certificate-report-heading"><strong>'+labels[status]+'</strong><span>Checked '+new Date(data.checked_at||Date.now()).toLocaleString()+'</span></div>'+
+   row('Certificate',cert.common_name||'Unnamed identity')+row('Issuer',Array.isArray(cert.issuer?.CN)?cert.issuer.CN.join(', '):(cert.issuer?.CN||'Unavailable'))+
+   row('Certificate expires',fmt(cert.expires))+row('Revocation check',cert.revocation?.status||'unknown')+
+   row('Revocation detail',cert.revocation?.detail||'No trusted OCSP response')+
+   row('Profile expires',fmt(profile.expiration))+row('Profile signature',profile.signature_status||'unverified')+
+   row('App identifier',profile.application_identifier||'Unavailable')+
+   '<p class="certificate-report-note">'+String(data.notice||'Revocation status may be unavailable.').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p>';
+ }
+ verifyButton?.addEventListener('click',async()=>{
+  const cert=$('#cert-file')?.files?.[0],profile=$('#profile-file')?.files?.[0],password=$('#cert-password')?.value||'',token=$('#signer-token')?.value||'';
+  if(!cert||!profile){if(verifyReport){verifyReport.hidden=false;verifyReport.textContent='Select your P12/PFX certificate and MobileProvision profile first.';}return;}
+  if(!verifyEndpoint){if(verifyReport){verifyReport.hidden=false;verifyReport.textContent='Verification endpoint is not configured. Set ISIGN_VERIFY_ENDPOINT in signer-config.js.';}return;}
+  const data=new FormData();data.append('certificate',cert);data.append('profile',profile);data.append('password',password);
+  verifyButton.disabled=true;verifyButton.textContent='Checking…';if(verifyReport){verifyReport.hidden=false;verifyReport.textContent='Checking certificate dates, profile signature and OCSP revocation status…';}
+  try{
+   const headers={};if(token)headers.Authorization='Bearer '+token;
+   const response=await fetch(verifyEndpoint,{method:'POST',body:data,headers});
+   const result=await response.json();if(!response.ok)throw new Error(result.error||'Verification failed ('+response.status+').');
+   renderCertificateReport(result);
+  }catch(error){if(verifyReport){verifyReport.hidden=false;verifyReport.dataset.status='unverified';verifyReport.textContent=error.message||'Could not verify certificate status.';}}
+  finally{verifyButton.disabled=false;verifyButton.textContent='Check certificate status';}
+ });
+
  const signerEndpoint=String(window.ISIGN_SIGNER_ENDPOINT||'').trim();
  if(signerEndpoint){if(signButton){signButton.disabled=false;signButton.textContent='Sign IPA';}if(signerState)signerState.textContent='CONNECTED';if(signerTitle)signerTitle.textContent='Signing server configured';if(signerDetail)signerDetail.textContent='Files are sent to your configured PHP server only after you submit.';}
  signerForm?.addEventListener('submit',async event=>{
