@@ -397,3 +397,8 @@ body{background:#0d1117!important;color:#e6edf3!important}
 .signer-form button:disabled{opacity:.5;cursor:not-allowed}
 #signer-note{min-height:30px}
 :root[data-theme="light"] .signer-form input[type=password]{background:#f7f9fb;color:#243342;border-color:#d5dee6}
+
+/* Bundle override fields */
+.signer-form input[type="text"]{width:100%;padding:13px 14px;background:#0d131a;border:1px solid #303b47;border-radius:8px;color:#edf2f7;font:12px var(--body)}
+.signer-form input[type="text"]:focus-visible{outline:2px solid #91a6ba;outline-offset:3px}
+:root[data-theme="light"] .signer-form input[type="text"]{background:#f7f9fb;color:#243342;border-color:#d5dee6}
