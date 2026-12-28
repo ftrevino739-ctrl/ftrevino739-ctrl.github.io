@@ -1,55 +1,131 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06162b"><meta name="color-scheme" content="dark">
-<meta name="description" content="iSign — sign iOS apps with your own certificate and browse IPA libraries."><link rel="icon" type="image/svg+xml" href="isign-mark.svg"><title>iSign — Your iOS workflow, in one place</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><script src="signer-config.js"></script><script defer src="app.js"></script></head>
-<body><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-<header class="topbar"><nav id="site-nav" class="nav-left" aria-label="Main navigation"><a href="#signer">Signer</a><a href="#dns">Anti-Revoke DNS</a><a href="#sources">IPA Store</a><a href="#guides">Guides</a></nav><a class="brand brand-centered" href="#top" aria-label="iSign home"><img src="isign-mark.svg" alt=""><span>iSign</span></a><div class="topbar-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme"><span class="theme-moon" aria-hidden="true">◐</span><span class="theme-sun" aria-hidden="true">◑</span></button><a class="nav-cta" href="#workspace">Workspace <span></span></a><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false"><i></i><i></i></button></div></header>
-<main id="top">
-<section class="opening" id="opening"><div class="opening-grid"></div><div class="opening-glow"></div><div class="opening-content"><div class="eyebrow"><span class="pulse"></span> iOS · SIGNING · SIDELOADING</div><h1>One place.<br><em>Every app.</em></h1><p>Discover IPA packages, sign with your own certificate and configure DNS in one workspace.</p><div class="opening-actions"><a class="button button-primary" href="#workspace">Explore iSign <span></span></a><a class="button button-quiet" href="#signer">Go to signer <span></span></a></div><div class="opening-meta"><span>BUILT AROUND YOUR DEVICE</span><span>SCROLL TO ENTER <b></b></span></div></div>
-<div class="opening-object phone-stage" aria-label="Interactive 3D iPhone model. Drag horizontally to rotate 360 degrees.">
-<div class="phone-3d" id="phone-3d" role="img" aria-label="iPhone 3D model; drag left or right to rotate" tabindex="-1">
-<div class="phone-back"><div class="phone-camera camera-a"></div><div class="phone-camera camera-b"></div><div class="phone-camera camera-c"></div><div class="phone-flash"></div><div class="phone-mark">iPhone</div></div>
-<div class="phone-front"><div class="phone-screen"><div class="phone-island"></div><div class="phone-wallpaper"><span></span><i></i></div><div class="phone-dock"><b></b><b></b><b></b><b></b></div></div></div>
-<div class="phone-side phone-left"></div><div class="phone-side phone-right"></div><div class="phone-top"></div><div class="phone-bottom"></div>
-</div><span class="phone-hint">DRAG TO ROTATE</span></div><div class="scroll-progress"><span></span></div></section>
-<section class="story" aria-label="iSign introduction"><div class="story-sticky"><div class="story-copy"><span class="section-index section-brand"><img src="workspace-mark.svg" alt=""> THE WORKSPACE</span><h2 id="story-title">Your iOS tools,<br><em>in sync.</em></h2><p id="story-description">A simple path from finding an app to preparing it for your device.</p><div class="story-steps"><span class="active">01 <b>Discover</b></span><span>02 <b>Prepare</b></span><span>03 <b>Use</b></span></div></div><div class="story-visual"><div class="story-orb"></div><div class="story-window"><div class="window-bar"><i></i><i></i><i></i><span>iSign / Workspace</span></div><div class="window-content"><div class="window-sidebar"><img src="workspace-mark.svg" alt=""><i></i><i></i><i></i></div><div class="window-main"><small>YOUR LIBRARY</small><strong id="window-title">Discover apps</strong><div class="window-cards"><span>SIGN</span><span>LIBRARY</span><span>DNS</span></div><div class="window-line"></div><div class="window-line short"></div><div class="window-cta" id="window-cta">Browse sources </div></div></div></div></div><div class="story-count"><b id="story-count">01</b><span> / 03</span></div></div></section>
-<div id="workspace">
-<section class="section tools-section"><div class="section-heading reveal"><span class="section-index section-brand"><img src="toolkit-mark.svg" alt=""> THE TOOLKIT</span><div><h2>Everything you need.<br><em>Nothing in the way.</em></h2><p>Choose a task and go straight to the tool. Each section remains available after the opening animation.</p></div></div><div class="tool-grid">
-<a class="tool-card reveal" href="#signer"><span class="tool-number">01</span><span class="tool-icon"><img src="toolkit-mark.svg" alt=""></span><h3>IPA Signer</h3><p>Prepare an IPA with a certificate and provisioning profile you control.</p><b>Open signer </b></a>
-<a class="tool-card reveal" href="#dns"><span class="tool-number">03</span><span class="tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 11h22M5 21h22M11 5v22M21 5v22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><h3>DNS Profiles</h3><p>Create an iOS DNS-over-HTTPS profile for a resolver you choose.</p><b>Configure DNS </b></a>
-<a class="tool-card reveal" href="#sources"><span class="tool-number">04</span><span class="tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="18" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="5" y="18" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="18" y="18" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span><h3>IPA Sources</h3><p>Browse independent IPA libraries and community repositories.</p><b>Browse sources </b></a></div></section>
-<section class="section signer-section" id="signer"><div class="section-heading reveal"><span class="section-index">03 / IPA SIGNER</span><div><h2>Sign with<br><em>your identity.</em></h2><p>Bring your own IPA, P12/PFX and matching provisioning profile. Private signing credentials should never be shared or pooled.</p></div></div><div class="signer-layout">
-<div class="signer-info reveal"><div class="info-mark"><img src="toolkit-mark.svg" alt=""></div><h3>IPA signing</h3><p>Upload your IPA, certificate and matching provisioning profile. The PHP server signs the package and returns the result.</p><ul><li>IPA archive</li><li>P12 / PFX certificate</li><li>Provisioning profile</li><li>Certificate password</li></ul><div class="status-note" id="signer-status"><span></span><div><b id="signer-status-title">Server not configured</b><small id="signer-status-detail">Deploy php/sign.php and set the endpoint to enable signing.</small></div></div></div>
-<form class="signer-form reveal" id="signer-form"><div class="form-top"><b>iSign / SIGN IPA</b><span class="status-pill" id="signer-engine-state">NOT CONNECTED</span></div><label>IPA file <input id="ipa-file" name="ipa" type="file" accept=".ipa,application/octet-stream" required><small id="ipa-meta">Select an IPA package</small></label><label>Certificate <input id="cert-file" name="certificate" type="file" accept=".p12,.pfx" required><small id="cert-meta">P12 or PFX</small></label><label>Provisioning profile <input id="profile-file" name="profile" type="file" accept=".mobileprovision" required><small id="profile-meta">Mobile provisioning profile</small></label><label>New Bundle ID (optional) <input type="text" id="bundle-id" name="bundle_id" maxlength="255" inputmode="text" autocomplete="off" placeholder="com.example.myapp"><small>Leave blank to keep the original identifier.</small></label><label>New app name (optional) <input type="text" id="bundle-name" name="bundle_name" maxlength="128" autocomplete="off" placeholder="My App"><small>Changes the app's display name.</small></label><label>Certificate password <input type="password" id="cert-password" name="password" autocomplete="off" placeholder="Certificate password (leave blank if none)"></label><label>Server token <input type="password" id="signer-token" autocomplete="off" placeholder="Access token supplied by server operator"></label><button class="button button-primary" id="sign-button" type="submit" disabled>Server not configured</button><p class="form-footnote" id="signer-note">The PHP endpoint must be hosted separately from GitHub Pages. Files are sent only when you start signing.</p><button class="button button-quiet" id="share-signed-ipa" type="button" hidden>Share / save signed IPA</button><button class="button button-quiet" id="verify-certificate" type="button">Check certificate status</button><div class="certificate-report" id="certificate-report" role="status" aria-live="polite" hidden></div><p class="form-footnote">After installing the IPA on your iPhone, return here and run this check. Safari cannot detect an installation or read the device’s private trust state automatically.</p><p class="form-footnote">On iPhone, use Share to save the IPA to Files or send it by AirDrop. Downloading an IPA does not install it; installation requires a compatible signing/install method or an HTTPS OTA manifest.</p></form></div></section>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="description" content="iSign — IPA library, certificate checker, DNS and signing tools.">
+<title>iSign</title>
+<link rel="icon" href="isign-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="signer-config.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#overview"><img src="isign-mark.svg" alt=""><span>iSign</span></a>
+  <div class="sidebar-label">WORKSPACE</div>
+  <nav class="side-nav" aria-label="Main navigation">
+    <a href="#overview" data-page="overview" class="nav-link active"><span class="nav-icon">⌂</span>Overview</a>
+    <a href="#library" data-page="library" class="nav-link"><span class="nav-icon">▦</span>IPA Library<span class="nav-count" id="library-count">—</span></a>
+    <a href="#checker" data-page="checker" class="nav-link"><span class="nav-icon">◉</span>Certificate Checker</a>
+    <a href="#dns" data-page="dns" class="nav-link"><span class="nav-icon">⌁</span>DNS</a>
+    <a href="#signer" data-page="signer" class="nav-link"><span class="nav-icon">✳</span>IPA Signer</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-label">PREFERENCES</div>
+    <a href="#settings" data-page="settings" class="nav-link"><span class="nav-icon">⚙</span>Settings</a>
+    <div class="sidebar-status"><i></i><span>iSign workspace</span><b>READY</b></div>
+    <div class="sidebar-foot">Independent tools · v2</div>
+  </div>
+</aside>
+<div class="main-column">
+<header class="topbar">
+  <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+  <div class="breadcrumbs"><span>iSign</span><i>/</i><strong id="page-title">Overview</strong></div>
+  <div class="top-actions"><span class="connection"><i></i> Services configured</span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle theme">◐</button></div>
+</header>
+<main id="main-content">
+<section class="page active" id="page-overview" data-page-view="overview">
+  <div class="page-heading"><div><div class="eyebrow">WORKSPACE</div><h1>Welcome to iSign</h1><p>Your iOS tools, organized in one place.</p></div></div>
+  <div class="quick-grid">
+    <a class="quick-card" href="#library"><span class="quick-icon">▦</span><div><b>IPA Library</b><p>Search the FastSign catalog.</p></div><span class="quick-arrow">↗</span></a>
+    <a class="quick-card" href="#checker"><span class="quick-icon">◉</span><div><b>Certificate Checker</b><p>Check expiry and revocation.</p></div><span class="quick-arrow">↗</span></a>
+    <a class="quick-card" href="#dns"><span class="quick-icon">⌁</span><div><b>DNS</b><p>Browse configuration profiles.</p></div><span class="quick-arrow">↗</span></a>
+    <a class="quick-card" href="#signer"><span class="quick-icon">✳</span><div><b>IPA Signer</b><p>Sign an IPA with your identity.</p></div><span class="quick-arrow">↗</span></a>
+  </div>
+  <section class="surface overview-library">
+    <div class="surface-head"><div><div class="eyebrow">DISCOVER</div><h2>FastSign Library</h2><p>Search apps from Alan’s Gigantic Repo.</p></div><a class="text-link" href="#library">Open library <span>→</span></a></div>
+    <div class="feature-strip"><div class="fastsign-mark">F</div><div><b>Alan’s Gigantic Repo</b><span>FastSign · AltStore-compatible source</span></div><span class="source-live" id="overview-catalog-status">Not loaded</span></div>
+  </section>
+  <p class="quiet-note">iSign is an independent project and is not affiliated with Apple or FastSign.</p>
+</section>
 
-<section class="section dns-section" id="dns"><div class="section-heading reveal"><span class="section-index">05 / ANTI-REVOKE DNS</span><div><h2>Keep your sideloads<br><em>connected.</em></h2><p>Choose an Anti-Revoke profile from a sideloading provider. iSign links to the provider's published configuration; it does not operate or guarantee these services.</p></div></div><div class="dns-provider-grid">
-<article class="dns-provider-card reveal"><div class="provider-kicker">DYNAMIC DNS</div><h3>NexRevokeDNS</h3><p>Separate profiles for installation and post-install use, with an optional dynamic mode for supported NexSideloading services.</p><div class="provider-actions"><a class="button button-primary" href="https://sideloading.net/dns/nexrevokedns.mobileconfig">Install profile </a><a class="provider-link" href="https://sideloading.net/dns/" target="_blank" rel="noopener noreferrer">Instructions &amp; rules</a></div></article>
-<article class="dns-provider-card reveal"><div class="provider-kicker">WSF COMMUNITY</div><h3>WSF Config Profile</h3><p>WSF Portal is a sideloading resource. The linked configuration file is a community-hosted profile reference, not a verified official WSF release; inspect its payload before installing.</p><div class="provider-actions"><a class="button button-quiet" href="https://wsfteam.xyz/portal" target="_blank" rel="noopener noreferrer">Open WSF Portal </a><a class="provider-link" href="https://gist.github.com/crestcere/224e5a095f9fa62b177a00be6882cd84" target="_blank" rel="noopener noreferrer">Inspect community profile mirror</a></div></article>
-<article class="dns-provider-card reveal"><div class="provider-kicker">KHOINDVN</div><h3>Khoindvn DNS</h3><p>Published iOS DNS profile from the Khoindvn release repository. The provider's website and profile are third-party resources; inspect before use.</p><div class="provider-actions"><a class="button button-quiet" href="https://github.com/dns-khoindvn/oci-auto-vm/releases/download/DNS/khoindvn.mobileconfig">Download profile </a><a class="provider-link" href="https://khoindvn.io.vn/" target="_blank" rel="noopener noreferrer">Provider website</a></div></article>
-</div><div class="dns-caution reveal"><b>Important before installing</b><p>Anti-Revoke DNS works by blocking or redirecting Apple's certificate-revocation checks. That can weaken certificate security, prevent some app installs or verification, and interfere with Apple services or updates. It cannot make a revoked certificate valid, and it is not a permanent guarantee. Install only profiles you trust; you can remove them in Settings  General  VPN &amp; Device Management.</p></div></section>
-<section class="section sources-section library-section" id="sources">
-<div class="section-heading reveal"><span class="section-index">06 / IPA LIBRARY</span><div><h2>One search.<br><em>Four major libraries.</em></h2><p>Search thousands of community-listed iOS packages across multiple sources. Compare versions and open the original publisher for each download.</p></div></div>
-<div class="library-providers reveal" aria-label="IPA libraries">
-<a class="library-provider" href="https://fastsign.dev/" target="_blank" rel="noopener noreferrer"><img src="https://fastsign.dev/favicon.ico" alt="Alan's Gigantic Repo logo" onerror="this.style.display='none'"><span><b>Alan's Gigantic Repo</b><small>Community catalog</small></span><span class="provider-open">Browse</span></a>
-<a class="library-provider" href="https://apps.apptesters.org/" target="_blank" rel="noopener noreferrer"><img src="https://apptesters.org/apptesters-512x512.png" alt="AppTesters logo" onerror="this.style.display='none'"><span><b>AppTesters</b><small>App repository</small></span><span class="provider-open">Browse</span></a>
-<a class="library-provider" href="https://ipaomtk.com/" target="_blank" rel="noopener noreferrer"><img src="https://ipaomtk.com/wp-content/themes/IPAOMTK/assets/img/ipaomtk-brand-icon.png" alt="IPAOMTK logo" onerror="this.style.display='none'"><span><b>IPAOMTK</b><small>IPA collection</small></span><span class="provider-open">Browse</span></a>
-<a class="library-provider" href="https://app.iosgods.com/store/" target="_blank" rel="noopener noreferrer"><img src="https://app.iosgods.com/apple-touch-icon.png" alt="iOSGods logo" onerror="this.style.display='none'"><span><b>iOSGods</b><small>Games and app mods</small></span><span class="provider-open">Open store</span></a>
+<section class="page" id="page-library" data-page-view="library">
+  <div class="page-heading library-heading"><div><div class="eyebrow">DISCOVER</div><h1>IPA Library</h1><p>Browse apps from FastSign’s public repository.</p></div><a class="source-pill" href="https://fastsign.dev/" target="_blank" rel="noopener noreferrer">FASTSIGN ↗</a></div>
+  <div class="surface library-surface">
+    <div class="library-toolbar"><label class="search-box"><span>⌕</span><input id="ipa-search" type="search" placeholder="Search apps, developers or bundle IDs…" autocomplete="off"><kbd>⌘ K</kbd></label><select id="ipa-sort" aria-label="Sort apps"><option value="recent">Recently updated</option><option value="name">Name A–Z</option></select></div>
+    <div class="catalog-meta"><span id="catalog-status">Open the library to load the catalog.</span><span id="catalog-source-status">Source: fastsign.dev</span></div>
+    <div class="catalog-grid" id="catalog-results"><div class="empty-state">The FastSign catalog loads when you open this section.</div></div>
+    <div class="load-more-wrap"><button class="button secondary" id="load-more" type="button" hidden>Load more</button></div>
+    <div class="catalog-error" id="catalog-error" hidden></div>
+  </div>
+  <p class="quiet-note">App files are provided by the source publisher. Check the app and its provenance before installing.</p>
+</section>
+
+<section class="page" id="page-checker" data-page-view="checker">
+  <div class="page-heading"><div><div class="eyebrow">IDENTITY</div><h1>Certificate Checker</h1><p>Review certificate validity, expiration and available revocation information.</p></div></div>
+  <div class="two-column">
+    <section class="surface form-surface">
+      <div class="surface-head compact"><div><h2>Certificate details</h2><p>Your files are sent to the configured verification service only when you check.</p></div></div>
+      <label class="file-field">P12 / PFX certificate<input id="cert-file" type="file" accept=".p12,.pfx,application/x-pkcs12"><span class="file-meta" id="cert-meta">Choose certificate file</span></label>
+      <label class="field-label">Certificate password <input id="cert-password" type="password" autocomplete="off" placeholder="Leave blank if none"></label>
+      <label class="file-field">MobileProvision profile<input id="profile-file" type="file" accept=".mobileprovision"><span class="file-meta" id="profile-meta">Choose provisioning profile</span></label>
+      <label class="field-label">Server access token <input id="signer-token" type="password" autocomplete="off" placeholder="Render ISIGN_SIGNER_TOKEN"></label>
+      <button class="button primary full" id="verify-certificate" type="button">Check certificate</button>
+      <p class="form-hint">The access token is the secret configured as ISIGN_SIGNER_TOKEN in Render. It is not your certificate password.</p>
+    </section>
+    <section class="surface result-surface">
+      <div class="surface-head compact"><div><h2>Verification report</h2><p>Results appear here after the check.</p></div></div>
+      <div class="empty-state report-empty" id="certificate-empty"><span class="empty-symbol">◉</span><b>No report yet</b><span>Select your certificate and profile to begin.</span></div>
+      <div id="certificate-report" class="certificate-report" hidden aria-live="polite"></div>
+    </section>
+  </div>
+  <p class="quiet-note">A website cannot detect whether an IPA was installed on an iPhone or inspect the device’s private trust state. “Not verified” is not the same as “valid”.</p>
+</section>
+
+<section class="page" id="page-dns" data-page-view="dns">
+  <div class="page-heading"><div><div class="eyebrow">NETWORK</div><h1>DNS</h1><p>Configuration profile references and setup information.</p></div></div>
+  <div class="dns-list">
+    <article class="surface dns-card"><div class="dns-card-top"><span class="dns-symbol">⌁</span><span class="tag">DYNAMIC DNS</span></div><h2>NexRevokeDNS</h2><p>Third-party DNS configuration profile. Review the provider’s documentation and limitations before installing.</p><div class="card-actions"><a class="button primary" href="https://sideloading.net/dns/nexrevokedns.mobileconfig">Install profile ↗</a><a class="text-link" href="https://sideloading.net/dns/" target="_blank" rel="noopener noreferrer">Documentation</a></div></article>
+    <article class="surface dns-card"><div class="dns-card-top"><span class="dns-symbol">⌁</span><span class="tag">COMMUNITY</span></div><h2>WSF Config Profile</h2><p>Community profile reference. Verify the payload and publisher before installing it on your device.</p><div class="card-actions"><a class="button secondary" href="https://wsfteam.xyz/portal" target="_blank" rel="noopener noreferrer">Open WSF ↗</a><a class="text-link" href="https://gist.github.com/crestcere/224e5a095f9fa62b177a00be6882cd84" target="_blank" rel="noopener noreferrer">Inspect profile</a></div></article>
+    <article class="surface dns-card"><div class="dns-card-top"><span class="dns-symbol">⌁</span><span class="tag">DNS PROFILE</span></div><h2>Khoindvn DNS</h2><p>Third-party DNS profile published by the Khoindvn project.</p><div class="card-actions"><a class="button secondary" href="https://github.com/dns-khoindvn/oci-auto-vm/releases/download/DNS/khoindvn.mobileconfig">Download profile ↗</a><a class="text-link" href="https://khoindvn.io.vn/" target="_blank" rel="noopener noreferrer">Provider site</a></div></article>
+  </div>
+  <div class="notice"><b>Security note</b><p>Anti-revoke DNS configurations may block or redirect Apple certificate-revocation checks. They do not make a revoked certificate valid and may affect Apple services. Install only profiles you trust; remove them in Settings → General → VPN &amp; Device Management.</p></div>
+</section>
+
+<section class="page" id="page-signer" data-page-view="signer">
+  <div class="page-heading"><div><div class="eyebrow">SIGNING</div><h1>IPA Signer</h1><p>Sign an IPA with a certificate and provisioning profile you control.</p></div></div>
+  <div class="two-column">
+    <section class="surface form-surface">
+      <div class="surface-head compact"><div><h2>Signing files</h2><p>All files are sent to your configured Render signer after you submit.</p></div><span class="tag" id="signer-connection">CHECKING</span></div>
+      <label class="file-field">IPA file<input id="ipa-file" type="file" accept=".ipa,application/octet-stream"><span class="file-meta" id="ipa-meta">Choose IPA file</span></label>
+      <label class="file-field">P12 / PFX certificate<input id="sign-cert-file" type="file" accept=".p12,.pfx,application/x-pkcs12"><span class="file-meta" id="sign-cert-meta">Choose certificate file</span></label>
+      <label class="file-field">MobileProvision profile<input id="sign-profile-file" type="file" accept=".mobileprovision"><span class="file-meta" id="sign-profile-meta">Choose provisioning profile</span></label>
+      <label class="field-label">Certificate password <input id="sign-cert-password" type="password" autocomplete="off" placeholder="Leave blank if none"></label>
+      <label class="field-label">Server access token <input id="signer-token-sign" type="password" autocomplete="off" placeholder="Same Render access token"></label>
+      <label class="field-label">Bundle identifier <input id="bundle-id" type="text" placeholder="Optional"></label>
+      <label class="field-label">App name <input id="bundle-name" type="text" placeholder="Optional"></label>
+      <button class="button primary full" id="sign-button" type="button">Sign IPA</button>
+      <p class="form-hint" id="signer-note">Your certificate and token are not stored by this page.</p>
+      <button class="button secondary full" id="share-signed-ipa" type="button" hidden>Share / save signed IPA</button>
+    </section>
+    <section class="surface result-surface"><div class="surface-head compact"><div><h2>Signing status</h2><p>Server response and output file.</p></div></div><div class="empty-state"><span class="empty-symbol">✳</span><b id="signer-status-title">Ready when you are</b><span id="signer-status-detail">Choose the three required files to start.</span></div></section>
+  </div>
+</section>
+
+<section class="page" id="page-settings" data-page-view="settings">
+  <div class="page-heading"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Service endpoints and workspace information.</p></div></div>
+  <section class="surface settings-surface"><div class="setting-row"><div><b>Signing service</b><span id="signer-endpoint-label">Configured endpoint</span></div><span class="tag" id="signer-setting-state">UNKNOWN</span></div><div class="setting-row"><div><b>Certificate verification</b><span id="verify-endpoint-label">Configured endpoint</span></div><span class="tag" id="verify-setting-state">UNKNOWN</span></div><div class="setting-row"><div><b>IPA source</b><span>FastSign public repository</span></div><a class="text-link" href="https://fastsign.dev/" target="_blank" rel="noopener noreferrer">Open source ↗</a></div><div class="setting-row"><div><b>Appearance</b><span>Stored locally in this browser</span></div><button class="button secondary" id="settings-theme-toggle" type="button">Toggle theme</button></div></section>
+  <p class="quiet-note">Do not paste access tokens into public issues, screenshots or messages. The page does not display or retrieve the secret stored in Render.</p>
+</section>
+</main>
+<footer class="app-footer"><span>iSign</span><span>Independent project · <a href="https://fastsign.dev/" target="_blank" rel="noopener noreferrer">FastSign source</a></span></footer>
 </div>
-<div class="library-panel reveal">
-<div class="library-toolbar">
-<label class="library-search"><span class="search-symbol" aria-hidden="true"></span><input id="ipa-search" type="search" placeholder="Search apps, developers or bundle IDs" autocomplete="off"><kbd>⌘ K</kbd><button id="ipa-clear" type="button" aria-label="Clear search">Clear</button></label>
-<select id="ipa-source-filter" aria-label="Filter by library"><option value="all">All libraries</option><option value="alan">Alan's Gigantic Repo</option><option value="apptesters">AppTesters</option><option value="ipaomtk">IPAOMTK</option></select>
-<select id="ipa-sort" aria-label="Sort results"><option value="recent">Recently updated</option><option value="name">Name A–Z</option></select>
 </div>
-<div class="library-meta"><span id="catalog-status" role="status">Loading library indexes</span><span id="catalog-sources">Connecting to 3 catalogs</span></div>
-<div class="library-results" id="catalog-results" aria-live="polite"><div class="library-loading"><span class="loading-line"></span><span class="loading-line"></span><span class="loading-line"></span><span class="loading-line"></span></div></div>
-<div class="library-more" id="catalog-more-wrap" hidden><button id="catalog-more" type="button">Load more results</button></div>
-<div class="library-footer"><span>Downloads remain hosted by the original publishers. iOSGods opens its own searchable store.</span><a href="https://fastsign.dev/" target="_blank" rel="noopener noreferrer">Browse Alan's full catalog</a></div>
-</div>
-<p class="source-disclaimer reveal">These are independent third-party libraries, not an Apple service. Some listings are modified apps or games. Review the publisher, release details and permissions before installing; modified builds may carry security, account or compatibility risks.</p>
-</section><section class="section guides-section" id="guides"><div class="section-heading reveal"><span class="section-index">07 / GUIDES</span><div><h2>Signing<br><em>resources.</em></h2><p>Signing, provisioning and DNS references.</p></div></div><div class="guide-grid">
-<a class="guide-card reveal" href="https://developer.apple.com/help/account/manage-certificates/" target="_blank" rel="noopener noreferrer"><small>APPLE DEVELOPER</small><b>Certificates & profiles</b><span>Understand signing identities and provisioning </span></a>
-<a class="guide-card reveal" href="https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/" target="_blank" rel="noopener noreferrer"><small>APPLE DEVELOPER</small><b>App distribution</b><span>Learn about supported distribution methods </span></a>
-<a class="guide-card reveal" href="https://sideloading.net/dns/" target="_blank" rel="noopener noreferrer"><small>ANTI-REVOKE DNS</small><b>DNS setup &amp; profiles</b><span>Review profile modes, installation steps and domain rules </span></a></div></section></div></main>
-<footer class="footer"><a class="brand" href="#top"><img src="isign-mark.svg" alt=""><span>iSign</span></a><span>Independent iOS signing workspace.</span><span>© <b id="year"></b> iSign</span></footer></body></html>
+</body>
+</html>
