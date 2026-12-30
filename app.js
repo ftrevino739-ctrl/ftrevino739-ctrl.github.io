@@ -153,7 +153,7 @@ async function loadCertificates(filter='all'){
  if(state.certificatesLoading)return;
  state.certificatesLoading=true;state.certificateFilter=filter;
  $('#certificate-list').innerHTML='<div class="empty-state"><span class="loader"></span><b>Loading certificate records</b></div>';
- $('.filter-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.certFilter===filter));
+ $$('.filter-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.certFilter===filter));
  try{
  const response=await fetch(CERT_API+encodeURIComponent(filter),{mode:'cors',credentials:'omit'});
  if(!response.ok)throw new Error('Certificate API returned '+response.status);
@@ -164,7 +164,7 @@ async function loadCertificates(filter='all'){
  $('#certificate-list').innerHTML='<div class="empty-state"><b>Certificate records unavailable</b><span>'+escapeHTML(error.message||'Could not load public data.')+'</span><a class="text-link" href="https://sideloading.net/" target="_blank" rel="noopener noreferrer">Open source website</a></div>';
  }finally{state.certificatesLoading=false;}
 }
-$('[data-cert-filter]').forEach(button=>button.addEventListener('click',()=>loadCertificates(button.dataset.certFilter)));
+$$('[data-cert-filter]').forEach(button=>button.addEventListener('click',()=>loadCertificates(button.dataset.certFilter)));
 $('#certificate-search')?.addEventListener('input',renderCertificates);
 
 function attachFile(inputId,metaId){
