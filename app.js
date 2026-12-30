@@ -329,7 +329,6 @@ function attachFile(inputId,metaId){
  input?.addEventListener('change',()=>{const file=input.files?.[0];if(meta)meta.textContent=file?file.name+' · '+bytesLabel(file.size):'Choose file';});
 }
 attachFile('cert-file','cert-meta');attachFile('profile-file','profile-meta');
-attachFile('crack-p12-file','crack-p12-meta');attachFile('crack-wordlist-file','crack-wordlist-meta');
 attachFile('ipa-file','ipa-meta');attachFile('sign-cert-file','sign-cert-meta');attachFile('sign-profile-file','sign-profile-meta');
 
 const report=$('#certificate-report');
