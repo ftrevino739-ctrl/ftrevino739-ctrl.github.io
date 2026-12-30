@@ -73,10 +73,13 @@ const fallbackFeeds=[
  {name:'AppTesters IPA Repo',url:'https://repository.apptesters.org'},
  {name:'IPAOMTK Apps',url:'https://raw.githubusercontent.com/drphe/KhoIPA/main/upload/ipaomtk.json'}
 ];
+function safeSourceURL(value){
+ try{const url=new URL(String(value||''));return url.protocol==='https:'?url.href:'';}catch{return '';}
+}
 function normalizeApp(app){
  const versions=Array.isArray(app.versions)?app.versions:[];
  const version=versions[0]||{};
- const download=version.downloadURL||version.downloadUrl||app.downloadURL||app.downloadUrl||app.ipaURL||app.ipaUrl||'';
+ const download=safeSourceURL(version.downloadURL||version.downloadUrl||app.downloadURL||app.downloadUrl||app.ipaURL||app.ipaUrl||'');
  const sourceName=app.sourceName||app.source||app.repository||'Community repository';
  const description=app.localizedDescription||app.description||version.localizedDescription||app.subtitle||'';
  const name=app.name||app.bundleIdentifier||'Unnamed app';
@@ -86,15 +89,14 @@ function normalizeApp(app){
  const date=version.date||app.versionDate||app.date||'';
  return {
   name,developer,bundle,subtitle:app.subtitle||'',description,
-  icon:app.iconURL||app.iconUrl||app.icon||'',
+  icon:safeSourceURL(app.iconURL||app.iconUrl||app.icon||''),
   version:version.version||app.version||'',
   date,download,size:version.size||app.size||0,
   minOS:version.minOSVersion||app.minOSVersion||'',
   category,sourceName,
   searchText:[name,developer,bundle,app.subtitle,description,category,sourceName].join(' ').toLowerCase(),
   versions
- };
-}
+ };}
 async function readRepo(url){
  const response=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-cache'});
  if(!response.ok)throw new Error('HTTP '+response.status);
