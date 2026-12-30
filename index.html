@@ -10,9 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261230-09">
+<link rel="stylesheet" href="styles.css?v=20261230-10">
 <script src="signer-config.js"></script>
-<script defer src="app.js?v=20261230-09"></script>
+<script defer src="app.js?v=20261230-10"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -24,6 +24,7 @@
  <a href="#library" data-page="library" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>IPA Library<span class="nav-count" id="library-count">—</span></a>
  <a href="#installs" data-page="installs" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Direct Installs</a>
  <a href="#checker" data-page="checker" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg></span>Certificate Checker</a>
+ <a href="#p12crack" data-page="p12crack" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h5M8 16h3"/></svg></span>P12 Cracker</a>
  <a href="#certificates" data-page="certificates" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg></span>Certificates</a>
  <a href="#dns" data-page="dns" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.1 2.3 3.1 5.1 3.1 8.5s-1 6.2-3.1 8.5c-2.1-2.3-3.1-5.1-3.1-8.5s1-6.2 3.1-8.5Z"/></svg></span>DNS</a>
  <a href="#help" data-page="help" class="nav-link"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1 .9-1.8 1.2-1.8 2.8M12 16.8v.1"/></svg></span>Guides &amp; Help</a>
@@ -73,51 +74,56 @@
 
 
 <section class="page" id="page-installs" data-page-view="installs">
- <div class="page-heading"><div><div class="eyebrow">INSTALL METHODS</div><h1>Direct Installs</h1><p>Explore established iOS signing and app installation projects.</p></div></div>
+ <div class="page-heading"><div><div class="eyebrow">INSTALL METHODS</div><h1>Direct Installs</h1><p>Official iOS signing and installation projects.</p></div><a class="source-pill" href="https://install.sideloading.net/" target="_blank" rel="noopener noreferrer">OPEN DIRECT INSTALLS</a></div>
  <div class="install-grid">
-  <article class="surface dns-card install-card">
-   <div class="dns-card-top"><span class="dns-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 4.5c-5.6 1.7-10.2 5.9-11.8 10.6-.9 2.8.2 4.9 2.3 5.4 2.7.6 5.7-1.8 7.7-5.2 2.3-3.7 3.2-7.7 1.8-10.8Z"/><path d="m5 21 13.3-16M9.5 15.5l-2.9-.9m6.4-4.1-2.9-.8"/><path d="M14 4h6v6"/></svg></span><span class="tag">ON-DEVICE SIGNER</span></div>
-   <h2>Ksign</h2><p>Open-source iOS code-signing app. Review its project and release notes before installing.</p>
-   <div class="card-actions"><a class="button primary" href="https://github.com/Nyasami/Ksign/releases" target="_blank" rel="noopener noreferrer">View releases</a><a class="text-link" href="https://github.com/Nyasami/Ksign" target="_blank" rel="noopener noreferrer">Source</a></div>
-  </article>
-  <article class="surface dns-card install-card">
-   <div class="dns-card-top"><span class="dns-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 7v10l7 4 7-4V7z"/><path d="m8.5 12 2.3 2.3 4.8-4.8"/></svg></span><span class="tag">ON-DEVICE MANAGER</span></div>
-   <h2>Feather</h2><p>Open-source iOS and iPadOS app manager with signing, installation and repository support.</p>
-   <div class="card-actions"><a class="button primary" href="https://github.com/claration/feather/releases" target="_blank" rel="noopener noreferrer">View releases</a><a class="text-link" href="https://github.com/claration/feather" target="_blank" rel="noopener noreferrer">Source</a></div>
-  </article>
-  <article class="surface dns-card install-card">
-   <div class="dns-card-top"><span class="dns-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.1 2.3 3.1 5.1 3.1 8.5s-1 6.2-3.1 8.5"/></svg></span><span class="tag">ALTERNATIVE APP STORE</span></div>
-   <h2>SideStore</h2><p>Community-maintained alternative app store for iPhone. Check the official setup guide for device requirements.</p>
-   <div class="card-actions"><a class="button primary" href="https://sidestore.io/" target="_blank" rel="noopener noreferrer">Official site</a><a class="text-link" href="https://github.com/SideStore/SideStore" target="_blank" rel="noopener noreferrer">Source</a></div>
-  </article>
-  <article class="surface dns-card install-card">
-   <div class="dns-card-top"><span class="dns-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="tag">ALTERNATIVE APP STORE</span></div>
-   <h2>AltStore</h2><p>Alternative app store that uses AltServer for app installation and refresh over Wi-Fi.</p>
-   <div class="card-actions"><a class="button primary" href="https://altstore.io/" target="_blank" rel="noopener noreferrer">Official site</a><a class="text-link" href="https://github.com/altstoreio/AltStore" target="_blank" rel="noopener noreferrer">Source</a></div>
-  </article>
+  <article class="surface dns-card install-card"><div class="dns-card-top"><img class="install-logo" src="https://raw.githubusercontent.com/NexSideloading/signer-direct-installs/main/icons/Ksign_icon.png" alt="KSign logo"><span class="tag">DIRECT INSTALL</span></div><h2>KSign</h2><p>On-device code signing and app installation, based on the Feather project.</p><div class="card-actions"><a class="button primary" href="https://install.sideloading.net/" target="_blank" rel="noopener noreferrer">Direct install</a><a class="text-link" href="https://github.com/Nyasami/Ksign/releases" target="_blank" rel="noopener noreferrer">Releases</a></div></article>
+  <article class="surface dns-card install-card"><div class="dns-card-top"><img class="install-logo" src="https://raw.githubusercontent.com/NexSideloading/signer-direct-installs/main/icons/Feather_icon.png" alt="Feather logo"><span class="tag">DIRECT INSTALL</span></div><h2>Feather</h2><p>Open-source on-device iOS app manager with certificate signing and repository support.</p><div class="card-actions"><a class="button primary" href="https://install.sideloading.net/" target="_blank" rel="noopener noreferrer">Direct install</a><a class="text-link" href="https://feather.claration.dev/" target="_blank" rel="noopener noreferrer">Official site</a></div></article>
+  <article class="surface dns-card install-card"><div class="dns-card-top"><img class="install-logo" src="https://raw.githubusercontent.com/NexSideloading/signer-direct-installs/main/icons/ESign_icon.png" alt="ESign logo"><span class="tag">DIRECT INSTALL</span></div><h2>ESign</h2><p>On-device IPA signing, certificate management and installation tools.</p><div class="card-actions"><a class="button primary" href="https://install.sideloading.net/" target="_blank" rel="noopener noreferrer">Direct install</a><a class="text-link" href="https://www.enqapp.com/en" target="_blank" rel="noopener noreferrer">Official site</a></div></article>
+  <article class="surface dns-card install-card"><div class="dns-card-top"><img class="install-logo" src="https://raw.githubusercontent.com/NexSideloading/signer-direct-installs/main/icons/Scarlet_icon.png" alt="Scarlet logo"><span class="tag">DIRECT INSTALL</span></div><h2>Scarlet</h2><p>Third-party iOS app installer with direct and computer-assisted installation methods.</p><div class="card-actions"><a class="button primary" href="https://install.sideloading.net/" target="_blank" rel="noopener noreferrer">Direct install</a><a class="text-link" href="https://usescarlet.com/" target="_blank" rel="noopener noreferrer">Official site</a></div></article>
+  <article class="surface dns-card install-card"><div class="dns-card-top"><img class="install-logo" src="https://raw.githubusercontent.com/NexSideloading/NexStore/main/NexStore/Resources/Icons/Main/Icon@3x.png" alt="NexStore logo"><span class="tag">ON-DEVICE MANAGER</span></div><h2>NexStore</h2><p>On-device app management with signing, repository support and certificate status features.</p><div class="card-actions"><a class="button primary" href="https://github.com/NexSideloading/NexStore/releases" target="_blank" rel="noopener noreferrer">Get NexStore</a><a class="text-link" href="https://sideloading.net/nexstore/" target="_blank" rel="noopener noreferrer">Project</a></div></article>
+  <article class="surface dns-card install-card"><div class="dns-card-top"><span class="dns-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 7v10l7 4 7-4V7z"/><path d="M8 12h8"/></svg></span><span class="tag">ALTERNATIVE APP STORE</span></div><h2>SideStore</h2><p>Alternative app store with Apple ID-based sideloading and periodic app refresh.</p><div class="card-actions"><a class="button primary" href="https://sidestore.io/" target="_blank" rel="noopener noreferrer">Official site</a><a class="text-link" href="https://github.com/SideStore/SideStore" target="_blank" rel="noopener noreferrer">Source</a></div></article>
+  <article class="surface dns-card install-card"><div class="dns-card-top"><span class="dns-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="tag">ALTERNATIVE APP STORE</span></div><h2>AltStore</h2><p>Alternative iOS app store with AltServer-based installation and Wi-Fi refresh.</p><div class="card-actions"><a class="button primary" href="https://altstore.io/" target="_blank" rel="noopener noreferrer">Official site</a><a class="text-link" href="https://github.com/altstoreio/AltStore" target="_blank" rel="noopener noreferrer">Source</a></div></article>
  </div>
- <div class="notice"><b>Before installing</b><p>These are independent third-party projects. iSign does not host their IPA files or guarantee compatibility. Use each project's official distribution channels and read its installation requirements.</p></div>
+ <div class="notice"><b>Direct installation</b><p>KSign, Feather, ESign and Scarlet are listed by Sideloading.net's direct-install project. The Direct install links open its live installer page; availability can change as signing certificates are revoked or replaced.</p></div>
 </section>
 
 <section class="page" id="page-checker" data-page-view="checker">
- <div class="page-heading"><div><div class="eyebrow">IDENTITY</div><h1>Certificate Checker</h1><p>Check expiration and revocation status.</p></div></div>
+ <div class="page-heading"><div><div class="eyebrow">IDENTITY</div><h1>Certificate Checker</h1><p>Check P12 certificates and provisioning profiles.</p></div></div>
  <div class="two-column">
- <section class="surface form-surface">
- <div class="surface-head compact"><div><h2>Certificate details</h2><p>Your files are sent to the configured verification service only when you check.</p></div></div>
- <label class="file-field">P12 / PFX certificate<input id="cert-file" type="file" accept=".p12,.pfx,application/x-pkcs12"><span class="file-meta" id="cert-meta">Choose certificate file</span></label>
- <label class="field-label">Certificate password <input id="cert-password" type="password" autocomplete="off" placeholder="Leave blank if none"></label>
- <label class="file-field">MobileProvision profile<input id="profile-file" type="file" accept=".mobileprovision"><span class="file-meta" id="profile-meta">Choose provisioning profile</span></label>
- <label class="field-label">Server access token <input id="signer-token" type="password" autocomplete="off" placeholder="Render ISIGN_SIGNER_TOKEN"></label>
- <button class="button primary full" id="verify-certificate" type="button">Check certificate</button>
- <p class="form-hint">The access token is the secret configured as ISIGN_SIGNER_TOKEN in Render. It is not your certificate password.</p>
- </section>
- <section class="surface result-surface">
- <div class="surface-head compact"><div><h2>Verification report</h2><p>Results appear here after the check.</p></div></div>
- <div class="empty-state report-empty" id="certificate-empty"><span class="empty-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg></span><b>No report yet</b><span>Select your certificate and profile to begin.</span></div>
- <div id="certificate-report" class="certificate-report" hidden aria-live="polite"></div>
- </section>
+  <section class="surface form-surface">
+   <div class="surface-head compact"><div><h2>Certificate files</h2><p>Choose a P12, a MobileProvision profile, or both.</p></div></div>
+   <label class="file-field">P12 / PFX certificate<input id="cert-file" type="file" accept=".p12,.pfx,application/x-pkcs12"><span class="file-meta" id="cert-meta">Choose certificate file</span></label>
+   <label class="field-label">Certificate password <input id="cert-password" type="password" autocomplete="off" placeholder="Password for the P12 file"></label>
+   <label class="file-field">MobileProvision profile<input id="profile-file" type="file" accept=".mobileprovision"><span class="file-meta" id="profile-meta">Choose provisioning profile</span></label>
+   <button class="button primary full" id="verify-certificate" type="button">Check certificate</button>
+   <p class="form-hint">Files are sent to Sideloading.net's public Certificate Checker API when you press Check.</p>
+  </section>
+  <section class="surface result-surface">
+   <div class="surface-head compact"><div><h2>Verification report</h2><p>Certificate status and profile details.</p></div></div>
+   <div class="empty-state report-empty" id="certificate-empty"><span class="empty-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg></span><b>No report yet</b><span>Select one or both files to begin.</span></div>
+   <div id="certificate-report" class="certificate-report" hidden aria-live="polite"></div>
+  </section>
  </div>
- <p class="quiet-note">A website cannot detect whether an IPA was installed on an iPhone or inspect the device’s private trust state. “Not verified” is not the same as “valid”.</p>
+ <p class="quiet-note">The API checks the uploaded certificate and profile. A website cannot inspect the private trust state of an iPhone or confirm that an app is installed.</p>
+</section>
+
+<section class="page" id="page-p12crack" data-page-view="p12crack">
+ <div class="page-heading"><div><div class="eyebrow">CERTIFICATE TOOL</div><h1>P12 Cracker</h1><p>Recover a forgotten PKCS#12 password with a selected wordlist.</p></div><a class="source-pill" href="https://sideloading.net/api/" target="_blank" rel="noopener noreferrer">API DOCUMENTATION</a></div>
+ <div class="two-column">
+  <section class="surface form-surface">
+   <div class="surface-head compact"><div><h2>P12 password recovery</h2><p>Use this only with a certificate file you own or are authorized to recover.</p></div></div>
+   <label class="file-field">P12 / PFX certificate<input id="crack-p12-file" type="file" accept=".p12,.pfx,application/x-pkcs12"><span class="file-meta" id="crack-p12-meta">Choose certificate file</span></label>
+   <label class="field-label">Wordlist mode<select id="crack-wordlist-mode"><option value="default">Default wordlist</option><option value="custom_file">Custom wordlist file</option><option value="custom_text">Custom passwords</option></select></label>
+   <div id="crack-wordlist-file-wrap" hidden><label class="file-field">Wordlist file<input id="crack-wordlist-file" type="file" accept=".txt,text/plain"><span class="file-meta" id="crack-wordlist-meta">Choose .txt wordlist</span></label></div>
+   <div id="crack-wordlist-text-wrap" hidden><label class="field-label">Password candidates<textarea id="crack-wordlist-text" rows="6" placeholder="Enter one password per line"></textarea></label></div>
+   <button class="button primary full" id="crack-p12-button" type="button">Crack P12 password</button>
+   <p class="form-hint">The selected P12 and wordlist are uploaded to Sideloading.net for processing. Its API documentation says uploaded files are automatically deleted after processing.</p>
+  </section>
+  <section class="surface result-surface">
+   <div class="surface-head compact"><div><h2>Recovery result</h2><p>The API response appears here.</p></div></div>
+   <div class="empty-state" id="crack-p12-result" aria-live="polite"><b>Ready</b><span>Choose a P12 file and wordlist mode.</span></div>
+  </section>
+ </div>
 </section>
 
 <section class="page" id="page-certificates" data-page-view="certificates">
