@@ -152,3 +152,39 @@ main{padding:30px 16px 46px}.page-heading{align-items:flex-start;margin-bottom:2
 input:focus-visible,select:focus-visible{outline:none}
 @media(min-width:721px){.sidebar{box-shadow:1px 0 0 #00000008}.main-column{min-width:0}}
 @media(max-width:720px){.sidebar{box-shadow:12px 0 34px #0003}.topbar{background:var(--bg)}}
+
+/* Smooth, restrained Liquid Glass motion */
+:root{--ease-glass:cubic-bezier(.22,.75,.18,1);--glass-duration:420ms}
+html{scroll-behavior:smooth}
+.page{display:none;opacity:0;filter:blur(5px);transform:translateY(9px) scale(.995);transform-origin:top center;transition:opacity var(--glass-duration) var(--ease-glass),filter var(--glass-duration) var(--ease-glass),transform var(--glass-duration) var(--ease-glass)}
+.page.active{display:block;animation:glass-enter 520ms var(--ease-glass) both}
+@keyframes glass-enter{0%{opacity:0;filter:blur(7px);transform:translateY(12px) scale(.992)}65%{opacity:1;filter:blur(0);transform:translateY(-1px) scale(1.001)}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+.surface,.quick-card,.dns-card,.nav-link,.button,.theme-toggle,.file-field,.setting-row,.app-row,.certificate-row{transition:background-color 260ms var(--ease-glass),border-color 260ms var(--ease-glass),box-shadow 300ms var(--ease-glass),transform 360ms var(--ease-glass),color 260ms var(--ease-glass)}
+.surface{backdrop-filter:blur(18px) saturate(1.08);-webkit-backdrop-filter:blur(18px) saturate(1.08)}
+.quick-card:hover,.dns-card:hover{transform:translateY(-2px)}
+.nav-link:active,.button:active,.theme-toggle:active{transform:scale(.975)}
+.sidebar{transition:transform 360ms var(--ease-glass),background-color 300ms var(--ease-glass)}
+.sidebar-backdrop:not([hidden]){animation:backdrop-in 260ms ease both}
+@keyframes backdrop-in{from{opacity:0}to{opacity:1}}
+.certificate-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px}
+.certificate-tabs{display:flex;gap:5px;padding:4px;border:1px solid var(--line-soft);border-radius:13px;background:var(--panel)}
+.filter-tab{min-height:33px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:10px;font-weight:600;transition:background 220ms var(--ease-glass),color 220ms var(--ease-glass)}
+.filter-tab.active{background:var(--panel-raised);color:var(--text);box-shadow:0 1px 3px #0002}
+.certificate-search{max-width:300px;min-width:190px}
+.certificate-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.summary-cell{padding:15px 17px;border:1px solid var(--line-soft);border-radius:14px;background:var(--panel)}
+.summary-cell span,.summary-cell b{display:block}.summary-cell span{color:var(--muted);font-size:10px}.summary-cell b{margin-top:5px;font:700 22px Manrope}
+.certificate-directory{overflow:hidden}
+.directory-head,.certificate-row{display:grid;grid-template-columns:minmax(0,1fr) 130px 140px;align-items:center;gap:14px;padding:13px 18px}
+.directory-head{border-bottom:1px solid var(--line);color:var(--muted);font-size:10px;font-weight:650}
+.certificate-row{min-height:65px;border-bottom:1px solid var(--line-soft)}
+.certificate-row:last-child{border-bottom:0}
+.certificate-name{min-width:0}.certificate-name b,.certificate-name span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.certificate-name b{font-size:11px;font-weight:650}.certificate-name span{margin-top:4px;color:var(--muted);font-size:9px}
+.certificate-row time{color:var(--muted);font-size:10px}
+.certificate-state{width:max-content;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:9px;font-weight:650}
+.certificate-state.signed{color:var(--green);border-color:#8eaf9638;background:#8eaf960c}
+.certificate-state.revoked{color:var(--red);border-color:#d1848438;background:#d184840c}
+.certificate-state.unknown{color:var(--muted)}
+@media(max-width:720px){.certificate-toolbar{align-items:stretch;flex-direction:column}.certificate-tabs{overflow-x:auto}.filter-tab{flex:1;white-space:nowrap}.certificate-search{max-width:none}.directory-head,.certificate-row{grid-template-columns:minmax(0,1fr) 90px 92px;gap:7px;padding:12px 10px}.directory-head{font-size:9px}.certificate-name b{font-size:10px}.certificate-row time{font-size:9px}.certificate-state{font-size:8px;padding:4px 6px}.certificate-summary{gap:7px}.summary-cell{padding:12px}.summary-cell b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.page,.page.active,.surface,.quick-card,.dns-card,.nav-link,.button,.theme-toggle,.file-field,.sidebar{animation:none!important;transition:none!important;filter:none!important;transform:none!important}}
