@@ -3,8 +3,8 @@
 const $ = (selector, root=document) => root.querySelector(selector);
 const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
 const state = { page:'overview', apps:[], loaded:false, loading:false, visible:60, signedFile:null, searchTimer:0, certificates:[], certificatesLoaded:false, certificatesLoading:false, certificateFilter:'all' };
-const pages = ['overview','library','checker','certificates','dns','signer','settings'];
-const titles = {overview:'Overview',library:'IPA Library',checker:'Certificate Checker',certificates:'Certificates',dns:'DNS',signer:'IPA Signer',settings:'Settings'};
+const pages = ['overview','library','checker','certificates','dns','help','signer','settings'];
+const titles = {overview:'Overview',library:'IPA Library',checker:'Certificate Checker',certificates:'Certificates',dns:'DNS',help:'Guides & Help',signer:'IPA Signer',settings:'Settings'};
 const sidebar = $('#sidebar');
 const mobileMenu = $('#mobile-menu');
 const sidebarBackdrop = $('#sidebar-backdrop');
@@ -20,7 +20,7 @@ function navigate(page) {
  mobileMenu?.setAttribute('aria-expanded','false');
  if(page==='library' && !state.loaded && !state.loading) loadLibrary();
  if(page==='certificates' && !state.certificatesLoaded && !state.certificatesLoading) loadCertificates(state.certificateFilter);
- window.scrollTo({top:0,behavior:'instant'});
+ window.scrollTo({top:0,behavior:'smooth'});
 }
 function routeFromHash(){navigate((location.hash||'#overview').slice(1));}
 $$('[data-page]').forEach(link=>link.addEventListener('click',event=>{
@@ -143,7 +143,7 @@ function renderCertificates(){
  $('#cert-revoked').textContent=state.certificates.filter(x=>String(x.status).toLowerCase().includes('revoked')).length.toLocaleString();
  $('#certificate-list').innerHTML=rows.length?rows.map(item=>{
  const status=String(item.status||'Unknown'),revoked=status.toLowerCase().includes('revoked'),signed=status.toLowerCase().includes('signed');
- return '<article class="certificate-row"><div class="certificate-name"><b>'+escapeHTML(item.nickname||item.name||'Unnamed certificate')+'</b><span>'+escapeHTML(item.folder_name||item.name||'Public record')+'</span></div><span class="certificate-state '+(revoked?'revoked':signed?'signed':'unknown')+'">'+escapeHTML(status.replace(/[❌✅]/g,'').trim())+'</span><time>'+escapeHTML(certDate(item.valid_to))+'</time></article>';
+ return '<article class="certificate-row"><div class="certificate-name"><b>'+escapeHTML(item.nickname||item.name||'Unnamed certificate')+'</b><span>'+escapeHTML(item.folder_name||item.name||'Public record')+'</span></div><span class="certificate-state '+(revoked?'revoked':signed?'signed':'unknown')+'">'+escapeHTML(status.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').trim())+'</span><time>'+escapeHTML(certDate(item.valid_to))+'</time></article>';
  }).join(''):'<div class="empty-state"><b>No matching records</b><span>Try another search or status filter.</span></div>';
 }
 async function loadCertificates(filter='all'){
