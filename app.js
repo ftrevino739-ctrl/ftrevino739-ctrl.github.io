@@ -49,7 +49,7 @@ document.addEventListener('keydown',event=>{
  if(event.key==='Escape'){sidebar.classList.remove('open');if(sidebarBackdrop)sidebarBackdrop.hidden=true;mobileMenu?.setAttribute('aria-expanded','false');}
  if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&state.page==='library'){event.preventDefault();$('#ipa-search')?.focus();}
 });
-routeFromHash();
+
 
 const signerEndpoint=String(window.ISIGN_SIGNER_ENDPOINT||'').trim();
 const verifyEndpoint=String(window.ISIGN_VERIFY_ENDPOINT||(signerEndpoint?signerEndpoint.replace(/\/sign\.php(?:\?.*)?$/i,'/verify.php'):'')).trim();
@@ -407,4 +407,5 @@ setTheme(saved);
 function toggleTheme(){setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');}
 $('#theme-toggle')?.addEventListener('click',toggleTheme);
 $('#settings-theme-toggle')?.addEventListener('click',toggleTheme);
+routeFromHash();
 })();
