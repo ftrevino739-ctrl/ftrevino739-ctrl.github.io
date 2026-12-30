@@ -2,7 +2,7 @@
 'use strict';
 const $ = (selector, root=document) => root.querySelector(selector);
 const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
-const state = { page:'overview', apps:[], loaded:false, loading:false, visible:60, signedFile:null, searchTimer:0, certificates:[], certificatesLoaded:false, certificatesLoading:false, certificateFilter:'all' };
+const state = { page:'overview', apps:[], loaded:false, loading:false, visible:60, signedFile:null, searchTimer:0, certificates:[], certificatesLoaded:false, certificatesLoading:false, certificateFilter:'all', selectedApp:null, sourceFilter:'all' };
 const pages = ['overview','library','installs','checker','certificates','dns','help','signer','settings'];
 const titles = {overview:'Overview',library:'IPA Library',installs:'Direct Installs',checker:'Certificate Checker',certificates:'Certificates',dns:'DNS',help:'Guides & Help',signer:'IPA Signer',settings:'Settings'};
 const sidebar = $('#sidebar');
@@ -63,76 +63,224 @@ $('#signer-status-detail').textContent=signerEndpoint?'Select your files to begi
 $('#overview-catalog-status').textContent='Ready to connect';
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const bytesLabel=value=>{const n=Number(value)||0;if(!n)return 'Size n/a';return n>=1073741824?(n/1073741824).toFixed(1)+' GB':Math.max(1,Math.round(n/1048576))+' MB';};
-const fastSignSource={id:'fastsign',name:"Alan's Gigantic Repo",urls:['https://fastsign.dev/repo.lite.json','https://fastsign.dev/repo.json','https://raw.githubusercontent.com/R0GUEEE/sidestore-sources/main/sources/fastsign.json']};
+const catalogFeeds=[
+ {name:'IPARR full catalog',url:'https://iparr.amirulandalib.eu.org/repo.json'},
+ {name:'IPARR latest catalog',url:'https://iparr.amirulandalib.eu.org/repo.lite.json'}
+];
+const fallbackFeeds=[
+ {name:"Alan’s Gigantic Repo",url:'https://fastsign.dev/repo.json'},
+ {name:'Alan’s Gigantic Repo mirror',url:'https://raw.githubusercontent.com/R0GUEEE/sidestore-sources/main/sources/fastsign.json'},
+ {name:'AppTesters IPA Repo',url:'https://repository.apptesters.org'},
+ {name:'IPAOMTK Apps',url:'https://raw.githubusercontent.com/drphe/KhoIPA/main/upload/ipaomtk.json'}
+];
 function normalizeApp(app){
- const version=Array.isArray(app.versions)?app.versions[0]||{}:{};
+ const versions=Array.isArray(app.versions)?app.versions:[];
+ const version=versions[0]||{};
  const download=version.downloadURL||version.downloadUrl||app.downloadURL||app.downloadUrl||app.ipaURL||app.ipaUrl||'';
+ const sourceName=app.sourceName||app.source||app.repository||'Community repository';
+ const description=app.localizedDescription||app.description||version.localizedDescription||app.subtitle||'';
+ const name=app.name||app.bundleIdentifier||'Unnamed app';
+ const developer=app.developerName||app.artistName||app.developer||'';
+ const bundle=app.bundleIdentifier||app.bundleId||'';
+ const category=app.category||app.categoryName||'';
+ const date=version.date||app.versionDate||app.date||'';
  return {
- name:app.name||app.bundleIdentifier||'Unnamed app',
- developer:app.developerName||app.artistName||app.developer||'',
- bundle:app.bundleIdentifier||app.bundleId||'',
- subtitle:app.subtitle||app.localizedDescription||version.localizedDescription||app.description||'',
- icon:app.iconURL||app.iconUrl||app.icon||'',
- version:version.version||app.version||'',
- date:version.date||app.versionDate||app.date||'',
- download,size:version.size||app.size||0,
- versions:Array.isArray(app.versions)?app.versions:[],
- searchText:[app.name,app.developerName,app.artistName,app.bundleIdentifier,app.subtitle,app.localizedDescription].join(' ').toLowerCase()
+  name,developer,bundle,subtitle:app.subtitle||'',description,
+  icon:app.iconURL||app.iconUrl||app.icon||'',
+  version:version.version||app.version||'',
+  date,download,size:version.size||app.size||0,
+  minOS:version.minOSVersion||app.minOSVersion||'',
+  category,sourceName,
+  searchText:[name,developer,bundle,app.subtitle,description,category,sourceName].join(' ').toLowerCase(),
+  versions
  };
 }
-async function fetchCatalog(){
- let lastError=null;
- for(const url of fastSignSource.urls){
- try{
- const response=await fetch(url,{mode:'cors',credentials:'omit',cache:'default'});
+async function readRepo(url){
+ const response=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-cache'});
  if(!response.ok)throw new Error('HTTP '+response.status);
  const data=await response.json();
  const apps=Array.isArray(data)?data:(Array.isArray(data.apps)?data.apps:[]);
  if(!apps.length)throw new Error('Repository returned no apps');
- return apps.map(normalizeApp);
- }catch(error){lastError=error;}
+ return apps;
+}
+async function fetchCatalog(){
+ let lastError=null;
+ for(const feed of catalogFeeds){
+  try{
+   const apps=await readRepo(feed.url);
+   return {apps:apps.map(normalizeApp),label:feed.name};
+  }catch(error){lastError=error;}
  }
- throw lastError||new Error('Could not load FastSign repository');
+ const results=await Promise.allSettled(fallbackFeeds.map(async feed=>({feed,apps:await readRepo(feed.url)})));
+ const merged=[];
+ const seen=new Set();
+ for(const result of results){
+  if(result.status!=='fulfilled')continue;
+  const {feed,apps}=result.value;
+  for(const raw of apps){
+   const normalized=normalizeApp({...raw,sourceName:raw.sourceName||feed.name});
+   const key=[normalized.bundle||normalized.name,normalized.sourceName,normalized.version].join('|').toLowerCase();
+   if(seen.has(key))continue;
+   seen.add(key);merged.push(normalized);
+  }
+ }
+ if(merged.length)return {apps:merged,label:'Combined community sources'};
+ throw lastError||new Error('No app repositories could be reached');
+}
+function populateSourceFilter(){
+ const select=$('#ipa-source-filter');
+ if(!select)return;
+ const sources=[...new Set(state.apps.map(app=>app.sourceName).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ select.innerHTML='<option value="all">All sources ('+state.apps.length.toLocaleString()+')</option>'+sources.map(source=>'<option value="'+escapeHTML(source)+'">'+escapeHTML(source)+'</option>').join('');
+ select.value=state.sourceFilter;
 }
 async function loadLibrary(){
  if(state.loading||state.loaded)return;
  state.loading=true;
- $('#catalog-status').textContent='Connecting to FastSign…';
- $('#catalog-source-status').textContent='Loading repository';
+ $('#catalog-status').textContent='Connecting to the merged app catalog…';
+ $('#catalog-source-status').textContent='Loading repositories';
  $('#overview-catalog-status').textContent='Loading…';
- $('#catalog-results').innerHTML='<div class="empty-state loading-state"><span class="loader"></span><b>Loading app catalog</b><span>Fetching the FastSign repository.</span></div>';
+ $('#catalog-results').innerHTML='<div class="empty-state loading-state"><span class="loader"></span><b>Loading app catalog</b><span>Fetching the full repository index. This may take a moment on mobile.</span></div>';
  try{
- state.apps=await fetchCatalog();
- state.loaded=true;
- $('#library-count').textContent=state.apps.length.toLocaleString();
- $('#catalog-source-status').textContent=state.apps.length.toLocaleString()+' apps · FastSign';
- $('#overview-catalog-status').textContent=state.apps.length.toLocaleString()+' apps available';
- renderLibrary();
+  const catalog=await fetchCatalog();
+  state.apps=catalog.apps;
+  state.loaded=true;
+  state.visible=60;
+  populateSourceFilter();
+  $('#library-count').textContent=state.apps.length.toLocaleString();
+  $('#catalog-source-status').textContent=state.apps.length.toLocaleString()+' listings · '+catalog.label;
+  $('#overview-catalog-status').textContent=state.apps.length.toLocaleString()+' apps available';
+  renderLibrary();
  }catch(error){
- $('#catalog-status').textContent='Could not connect to FastSign.';
- $('#catalog-source-status').textContent='Source unavailable';
- $('#overview-catalog-status').textContent='Connection unavailable';
- $('#catalog-results').innerHTML='<div class="empty-state"><b>FastSign could not be reached</b><span>'+escapeHTML(error.message||'The source may block browser requests.')+'</span><a class="text-link" href="https://fastsign.dev/" target="_blank" rel="noopener noreferrer">Open FastSign directly </a></div>';
+  $('#catalog-status').textContent='Could not connect to the app catalog.';
+  $('#catalog-source-status').textContent='Source unavailable';
+  $('#overview-catalog-status').textContent='Connection unavailable';
+  $('#catalog-results').innerHTML='<div class="empty-state"><b>App catalog unavailable</b><span>'+escapeHTML(error.message||'The repositories may be temporarily unavailable or block browser access.')+'</span><a class="text-link" href="https://iparr.amirulandalib.eu.org/" target="_blank" rel="noopener noreferrer">Open IPARR directly</a></div>';
  }finally{state.loading=false;}
 }
 function renderLibrary(){
  const term=($('#ipa-search')?.value||'').trim().toLowerCase();
  const sort=$('#ipa-sort')?.value||'recent';
- let found=state.apps.filter(app=>!term||app.searchText.includes(term)||app.bundle.toLowerCase().includes(term));
+ state.sourceFilter=$('#ipa-source-filter')?.value||state.sourceFilter||'all';
+ let found=state.apps.filter(app=>
+  (state.sourceFilter==='all'||app.sourceName===state.sourceFilter) &&
+  (!term||app.searchText.includes(term)||app.bundle.toLowerCase().includes(term))
+ );
  if(sort==='name')found.sort((a,b)=>a.name.localeCompare(b.name));
  else found.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
  const visible=found.slice(0,state.visible);
  $('#catalog-status').textContent=found.length.toLocaleString()+' matching apps';
  $('#catalog-results').innerHTML=visible.length?visible.map(app=>{
- const icon=app.icon?'<img class="app-icon" src="'+escapeHTML(app.icon)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="app-icon app-icon-fallback">'+escapeHTML((app.name[0]||'A').toUpperCase())+'</span>';
- const action=app.download?'<a class="get-link" href="'+escapeHTML(app.download)+'" target="_blank" rel="noopener noreferrer">Get IPA </a>':'<a class="get-link" href="https://fastsign.dev/" target="_blank" rel="noopener noreferrer">View source </a>';
- return '<article class="app-row">'+icon+'<div class="app-main"><div class="app-title-line"><h3>'+escapeHTML(app.name)+'</h3><span class="app-version">'+(app.version?'v'+escapeHTML(app.version):'Version n/a')+'</span></div><p>'+escapeHTML(app.developer||app.subtitle||app.bundle||'FastSign catalog')+'</p><div class="app-subline">'+(app.bundle?'<span>'+escapeHTML(app.bundle)+'</span>':'<span>FastSign</span>')+'<span>'+bytesLabel(app.size)+'</span></div></div>'+action+'</article>';
- }).join(''):'<div class="empty-state"><b>No apps found</b><span>Try a different name, developer or bundle ID.</span></div>';
+  const index=state.apps.indexOf(app);
+  const icon=app.icon?'<img class="app-icon" src="'+escapeHTML(app.icon)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="app-icon app-icon-fallback">'+escapeHTML((app.name[0]||'A').toUpperCase())+'</span>';
+  return '<article class="app-row app-card" role="button" tabindex="0" data-app-index="'+index+'" aria-label="View details for '+escapeHTML(app.name)+'">'+icon+'<div class="app-main"><div class="app-title-line"><h3>'+escapeHTML(app.name)+'</h3><span class="app-version">'+(app.version?'v'+escapeHTML(app.version):'Version n/a')+'</span></div><p>'+escapeHTML(app.subtitle||app.developer||app.description||app.bundle||'iOS app')+'</p><div class="app-subline"><span class="app-source-label">'+escapeHTML(app.sourceName)+'</span><span>'+bytesLabel(app.size)+'</span></div></div><span class="app-open-label">Details</span></article>';
+ }).join(''):'<div class="empty-state"><b>No apps found</b><span>Try a different app name or repository.</span></div>';
  $('#load-more').hidden=found.length<=state.visible;
  $('#load-more').textContent='Load more · '+Math.min(60,found.length-state.visible);
 }
+function openAppDetails(index){
+ const app=state.apps[index];
+ if(!app)return;
+ state.selectedApp=app;
+ const icon=$('#app-detail-icon');
+ icon.src=app.icon||'';
+ icon.alt=app.name+' app icon';
+ icon.hidden=!app.icon;
+ $('#app-detail-source').textContent=app.sourceName||'Community repository';
+ $('#app-detail-title').textContent=app.name;
+ $('#app-detail-developer').textContent=app.developer||app.bundle||'iOS app';
+ $('#app-detail-version').textContent=app.version||'Not specified';
+ $('#app-detail-size').textContent=bytesLabel(app.size);
+ $('#app-detail-ios').textContent=app.minOS||'Not specified';
+ $('#app-detail-description').textContent=app.description||app.subtitle||'No description was supplied by this repository.';
+ $('#app-detail-bundle').textContent=app.bundle?'Bundle ID · '+app.bundle:'';
+ $('#app-detail-status').textContent=app.download?'Choose Install to send the IPA to IPA Signer, or Download to save the file.':'This listing does not include a direct IPA download.';
+ $('#app-detail-install').disabled=!app.download;
+ $('#app-detail-download').disabled=!app.download;
+ $('#app-detail-backdrop').hidden=false;
+ document.body.classList.add('app-detail-open');
+ $('#close-app-detail').focus();
+}
+function closeAppDetails(){
+ const modal=$('#app-detail-backdrop');
+ if(modal)modal.hidden=true;
+ document.body.classList.remove('app-detail-open');
+ state.selectedApp=null;
+}
+function safeFilename(app){
+ const base=(app.name||'iSign-app').replace(/[^a-z0-9._-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,70)||'iSign-app';
+ return base+(app.version?'-'+app.version.replace(/[^a-z0-9._-]+/gi,'-'):'')+'.ipa';
+}
+function directDownload(app){
+ if(!app?.download)return;
+ const link=document.createElement('a');
+ link.href=app.download;
+ link.target='_blank';
+ link.rel='noopener noreferrer';
+ link.download=safeFilename(app);
+ document.body.appendChild(link);link.click();link.remove();
+}
+async function downloadSelectedApp(){
+ const app=state.selectedApp;
+ if(!app?.download)return;
+ const button=$('#app-detail-download'),status=$('#app-detail-status');
+ button.disabled=true;button.textContent='Preparing…';status.textContent='Preparing IPA download…';
+ try{
+  const response=await fetch(app.download,{mode:'cors',credentials:'omit'});
+  if(!response.ok)throw new Error('Download returned HTTP '+response.status);
+  const blob=await response.blob();
+  if(!blob.size)throw new Error('The source returned an empty file.');
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download=safeFilename(app);document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  status.textContent='Download started: '+safeFilename(app);
+ }catch(error){
+  directDownload(app);
+  status.textContent='Opened the source download. If Safari previews the file, use Share → Save to Files.';
+ }finally{button.disabled=false;button.textContent='Download';}
+}
+async function installSelectedApp(){
+ const app=state.selectedApp;
+ if(!app?.download)return;
+ const button=$('#app-detail-install'),status=$('#app-detail-status');
+ button.disabled=true;button.textContent='Loading IPA…';status.textContent='Fetching the IPA and preparing IPA Signer…';
+ try{
+  const response=await fetch(app.download,{mode:'cors',credentials:'omit'});
+  if(!response.ok)throw new Error('The source returned HTTP '+response.status);
+  const blob=await response.blob();
+  if(!blob.size)throw new Error('The source returned an empty file.');
+  const file=new File([blob],safeFilename(app),{type:'application/octet-stream'});
+  if(typeof DataTransfer==='undefined')throw new Error('This browser cannot transfer the IPA directly to the file picker.');
+  const transfer=new DataTransfer();transfer.items.add(file);
+  const input=$('#ipa-file');input.files=transfer.files;
+  input.dispatchEvent(new Event('change',{bubbles:true}));
+  closeAppDetails();
+  navigate('signer');
+  $('#signer-status-title').textContent='IPA ready to sign';
+  $('#signer-status-detail').textContent=file.name+' is loaded. Add your certificate and provisioning profile.';
+  $('#signer-note').textContent='IPA imported from '+(app.sourceName||'the app catalog')+'. Complete the certificate and profile fields to sign.';
+ }catch(error){
+  status.textContent='This source blocks direct transfer to IPA Signer. Use Download first, then choose the saved IPA in the Signer section. ('+(error.message||'Transfer failed')+')';
+  button.disabled=false;button.textContent='Install';
+ }
+}
+$('#catalog-results')?.addEventListener('click',event=>{
+ const card=event.target.closest?.('[data-app-index]');
+ if(card)openAppDetails(Number(card.dataset.appIndex));
+});
+$('#catalog-results')?.addEventListener('keydown',event=>{
+ if((event.key==='Enter'||event.key===' ')&&event.target.matches?.('[data-app-index]')){
+  event.preventDefault();openAppDetails(Number(event.target.dataset.appIndex));
+ }
+});
+$('#close-app-detail')?.addEventListener('click',closeAppDetails);
+$('#app-detail-backdrop')?.addEventListener('click',event=>{if(event.target.id==='app-detail-backdrop')closeAppDetails();});
+$('#app-detail-download')?.addEventListener('click',downloadSelectedApp);
+$('#app-detail-install')?.addEventListener('click',installSelectedApp);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('#app-detail-backdrop')?.hidden)closeAppDetails();});
 $('#ipa-search')?.addEventListener('input',()=>{clearTimeout(state.searchTimer);state.searchTimer=setTimeout(()=>{state.visible=60;renderLibrary();},160);});
 $('#ipa-sort')?.addEventListener('change',()=>{state.visible=60;renderLibrary();});
+$('#ipa-source-filter')?.addEventListener('change',()=>{state.visible=60;renderLibrary();});
 $('#load-more')?.addEventListener('click',()=>{state.visible+=60;renderLibrary();});
 
 
