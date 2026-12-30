@@ -12,7 +12,7 @@ const sidebarBackdrop = $('#sidebar-backdrop');
 function navigate(page) {
  if (!pages.includes(page)) page='overview';
  state.page=page;
- $('.nav-link').forEach(link=>{const active=link.dataset.page===page;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+ $$('.nav-link').forEach(link=>{const active=link.dataset.page===page;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
  $$('[data-page-view]').forEach(section=>section.classList.toggle('active',section.dataset.pageView===page));
  $('#page-title').textContent=titles[page];
  sidebar.classList.remove('open');
