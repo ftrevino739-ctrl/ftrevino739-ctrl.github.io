@@ -3,8 +3,8 @@
 const $ = (selector, root=document) => root.querySelector(selector);
 const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
 const state = { page:'overview', apps:[], loaded:false, loading:false, visible:60, signedFile:null, searchTimer:0, certificates:[], certificatesLoaded:false, certificatesLoading:false, certificateFilter:'all' };
-const pages = ['overview','library','checker','certificates','dns','help','signer','settings'];
-const titles = {overview:'Overview',library:'IPA Library',checker:'Certificate Checker',certificates:'Certificates',dns:'DNS',help:'Guides & Help',signer:'IPA Signer',settings:'Settings'};
+const pages = ['overview','library','installs','checker','certificates','dns','help','signer','settings'];
+const titles = {overview:'Overview',library:'IPA Library',installs:'Direct Installs',checker:'Certificate Checker',certificates:'Certificates',dns:'DNS',help:'Guides & Help',signer:'IPA Signer',settings:'Settings'};
 const sidebar = $('#sidebar');
 const mobileMenu = $('#mobile-menu');
 const sidebarBackdrop = $('#sidebar-backdrop');
@@ -23,13 +23,16 @@ function navigate(page) {
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function routeFromHash(){navigate((location.hash||'#overview').slice(1));}
-$$('[data-page]').forEach(link=>link.addEventListener('click',event=>{
- const page=link.dataset.page;
- if(!page)return;
+document.addEventListener('click',event=>{
+ const link=event.target.closest?.('a[href^="#"]');
+ if(!link)return;
+ const href=link.getAttribute('href')||'';
+ const page=link.dataset.page||href.slice(1);
+ if(!pages.includes(page))return;
  event.preventDefault();
- if(location.hash!=='#'+page) history.pushState(null,'','#'+page);
+ if(location.hash!=='#'+page)history.pushState({page},'','#'+page);
  navigate(page);
-}));
+},true);
 window.addEventListener('hashchange',routeFromHash);
 window.addEventListener('popstate',routeFromHash);
 mobileMenu?.addEventListener('click',()=>{
