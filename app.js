@@ -2,18 +2,18 @@
 'use strict';
 const $ = (selector, root=document) => root.querySelector(selector);
 const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
-const state = { page:'overview', apps:[], loaded:false, loading:false, visible:60, signedFile:null, searchTimer:0, certificates:[], certificatesLoaded:false, certificatesLoading:false, certificateFilter:'all', selectedApp:null, sourceFilter:'all' };
+const state = { page:'library', apps:[], loaded:false, loading:false, visible:60, signedFile:null, searchTimer:0, certificates:[], certificatesLoaded:false, certificatesLoading:false, certificateFilter:'all', selectedApp:null, sourceFilter:'all' };
 const pages = ['overview','library','installs','checker','p12crack','certificates','dns','help','signer','settings'];
-const titles = {overview:'Overview',library:'IPA Library',installs:'Direct Installs',checker:'Certificate Checker',p12crack:'P12 Cracker',certificates:'Certificates',dns:'DNS',help:'Guides & Help',signer:'IPA Signer',settings:'Settings'};
+const titles = {overview:'Overview',library:'App Store',installs:'Direct Installs',checker:'Certificate Checker',p12crack:'P12 Cracker',certificates:'Certificates',dns:'DNS',help:'Guides & Help',signer:'IPA Signer',settings:'Settings'};
 const sidebar = $('#sidebar');
 const mobileMenu = $('#mobile-menu');
 const sidebarBackdrop = $('#sidebar-backdrop');
 
 function navigate(page) {
- if (!pages.includes(page)) page='overview';
+ if (!pages.includes(page)) page='library';
  state.page=page;
  sidebar.classList.add('compact');
- $('.nav-link').forEach(link=>{const label=link.dataset.page?(titles[link.dataset.page]||link.textContent.trim()):link.textContent.trim();link.title=label;link.setAttribute('aria-label',label);const active=link.dataset.page===page;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+ $$('.nav-link').forEach(link=>{const label=link.dataset.page?(titles[link.dataset.page]||link.textContent.trim()):link.textContent.trim();link.title=label;link.setAttribute('aria-label',label);const active=link.dataset.page===page;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
  $$('[data-page-view]').forEach(section=>section.classList.toggle('active',section.dataset.pageView===page));
  $('#page-title').textContent=titles[page];
  sidebar.classList.remove('open');
@@ -23,7 +23,7 @@ function navigate(page) {
  if(page==='certificates' && !state.certificatesLoaded && !state.certificatesLoading) loadCertificates(state.certificateFilter);
  window.scrollTo({top:0,behavior:'smooth'});
 }
-function routeFromHash(){navigate((location.hash||'#overview').slice(1));}
+function routeFromHash(){navigate((location.hash||'#library').slice(1));}
 document.addEventListener('click',event=>{
  const link=event.target.closest?.('a[href^="#"]');
  if(!link)return;
@@ -67,8 +67,8 @@ $('#overview-catalog-status').textContent='Ready to connect';
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const bytesLabel=value=>{const n=Number(value)||0;if(!n)return 'Size n/a';return n>=1073741824?(n/1073741824).toFixed(1)+' GB':Math.max(1,Math.round(n/1048576))+' MB';};
 const catalogFeeds=[
- {name:'IPARR full catalog · 128 sources',url:'https://iparr.amirulandalib.eu.org/repo.json'},
- {name:'IPARR latest catalog · 1,000 newest listings',url:'https://iparr.amirulandalib.eu.org/repo.lite.json'}
+ {name:'IPARR full app index · 18,893 apps / 128 sources',url:'https://iparr.amirulandalib.eu.org/repo.lite.json'},
+ {name:'IPARR alternate manifest',url:'https://iparr.amirulandalib.eu.org/repo.json'}
 ];
 const fallbackFeeds=[
  {name:"Alan’s Gigantic Repo",url:'https://fastsign.dev/repo.json'},
