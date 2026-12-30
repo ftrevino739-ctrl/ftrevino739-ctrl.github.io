@@ -107,26 +107,30 @@ async function readRepo(url){
 }
 async function fetchCatalog(){
  let lastError=null;
- for(const feed of catalogFeeds){
-  try{
-   const apps=await readRepo(feed.url);
-   return {apps:apps.map(normalizeApp),label:feed.name};
-  }catch(error){lastError=error;}
- }
+ try{
+  const apps=await readRepo(catalogFeeds[0].url);
+  return {apps:apps.map(normalizeApp),label:catalogFeeds[0].name};
+ }catch(error){lastError=error;}
+ let merged=[],seen=new Set(),usedFallback=[];
+ try{
+  const lite=await readRepo(catalogFeeds[1].url);
+  for(const raw of lite){
+   const app=normalizeApp(raw);
+   const key=[app.bundle||app.name,app.sourceName,app.version].join('|').toLowerCase();
+   if(!seen.has(key)){seen.add(key);merged.push(app);}
+  }
+ }catch(error){lastError=error;}
  const results=await Promise.allSettled(fallbackFeeds.map(async feed=>({feed,apps:await readRepo(feed.url)})));
- const merged=[];
- const seen=new Set();
  for(const result of results){
   if(result.status!=='fulfilled')continue;
-  const {feed,apps}=result.value;
+  const {feed,apps}=result.value;usedFallback.push(feed.name);
   for(const raw of apps){
-   const normalized=normalizeApp({...raw,sourceName:raw.sourceName||feed.name});
-   const key=[normalized.bundle||normalized.name,normalized.sourceName,normalized.version].join('|').toLowerCase();
-   if(seen.has(key))continue;
-   seen.add(key);merged.push(normalized);
+   const app=normalizeApp({...raw,sourceName:raw.sourceName||feed.name});
+   const key=[app.bundle||app.name,app.sourceName,app.version].join('|').toLowerCase();
+   if(!seen.has(key)){seen.add(key);merged.push(app);}
   }
  }
- if(merged.length)return {apps:merged,label:'Combined community sources'};
+ if(merged.length)return {apps:merged,label:usedFallback.length?'IPARR latest + '+usedFallback.length+' direct source feeds':'IPARR latest catalog'};
  throw lastError||new Error('No app repositories could be reached');
 }
 function populateSourceFilter(){
