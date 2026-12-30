@@ -67,8 +67,8 @@ $('#overview-catalog-status').textContent='Ready to connect';
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const bytesLabel=value=>{const n=Number(value)||0;if(!n)return 'Size n/a';return n>=1073741824?(n/1073741824).toFixed(1)+' GB':Math.max(1,Math.round(n/1048576))+' MB';};
 const catalogFeeds=[
- {name:'IPARR Community Index · 18,893 apps / 128 sources',url:'https://iparr.amirulandalib.eu.org/repo.lite.json'},
- {name:'IPARR full catalog',url:'https://iparr.amirulandalib.eu.org/repo.json'}
+ {name:'IPARR full catalog · 128 sources',url:'https://iparr.amirulandalib.eu.org/repo.json'},
+ {name:'IPARR latest catalog · 1,000 newest listings',url:'https://iparr.amirulandalib.eu.org/repo.lite.json'}
 ];
 const fallbackFeeds=[
  {name:"Alan’s Gigantic Repo",url:'https://fastsign.dev/repo.json'},
