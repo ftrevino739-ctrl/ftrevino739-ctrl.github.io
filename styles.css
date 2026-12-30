@@ -233,3 +233,15 @@ html{scroll-behavior:smooth}
 .surface,.quick-card,.dns-card,.help-card,.summary-cell{border-color:color-mix(in srgb,var(--line) 78%,transparent)}
 @media(max-width:720px){.sidebar{background:color-mix(in srgb,var(--sidebar) 91%,transparent);backdrop-filter:blur(30px) saturate(1.2);-webkit-backdrop-filter:blur(30px) saturate(1.2)}}
 @media(prefers-reduced-motion:reduce){.page.active{animation:none!important}}
+
+
+/* Direct-install directory and iPad touch navigation */
+.install-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.install-card{min-height:205px}
+.install-card .dns-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.install-card .card-actions{margin-top:auto}
+.nav-link,.brand,.mobile-menu{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nav-link{min-height:46px;user-select:none;-webkit-user-select:none}
+.side-nav{gap:5px}
+.brand img{object-fit:contain}
+@media(max-width:720px){.install-grid{grid-template-columns:1fr}.install-card{min-height:0}.sidebar{overscroll-behavior:contain}.side-nav{padding-bottom:12px}}
