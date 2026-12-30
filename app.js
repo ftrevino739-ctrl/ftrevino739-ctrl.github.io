@@ -7,6 +7,7 @@ const pages = ['overview','library','checker','dns','signer','settings'];
 const titles = {overview:'Overview',library:'IPA Library',checker:'Certificate Checker',dns:'DNS',signer:'IPA Signer',settings:'Settings'};
 const sidebar = $('#sidebar');
 const mobileMenu = $('#mobile-menu');
+const sidebarBackdrop = $('#sidebar-backdrop');
 
 function navigate(page) {
   if (!pages.includes(page)) page='overview';
@@ -15,6 +16,7 @@ function navigate(page) {
   $$('[data-page-view]').forEach(section=>section.classList.toggle('active',section.dataset.pageView===page));
   $('#page-title').textContent=titles[page];
   sidebar.classList.remove('open');
+  if(sidebarBackdrop)sidebarBackdrop.hidden=true;
   mobileMenu?.setAttribute('aria-expanded','false');
   if(page==='library' && !state.loaded && !state.loading) loadLibrary();
   window.scrollTo({top:0,behavior:'auto'});
@@ -32,9 +34,15 @@ window.addEventListener('popstate',routeFromHash);
 mobileMenu?.addEventListener('click',()=>{
   const open=sidebar.classList.toggle('open');
   mobileMenu.setAttribute('aria-expanded',String(open));
+  if(sidebarBackdrop)sidebarBackdrop.hidden=!open;
+});
+sidebarBackdrop?.addEventListener('click',()=>{
+  sidebar.classList.remove('open');
+  sidebarBackdrop.hidden=true;
+  mobileMenu?.setAttribute('aria-expanded','false');
 });
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'){sidebar.classList.remove('open');mobileMenu?.setAttribute('aria-expanded','false');}
+  if(event.key==='Escape'){sidebar.classList.remove('open');if(sidebarBackdrop)sidebarBackdrop.hidden=true;mobileMenu?.setAttribute('aria-expanded','false');}
   if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&state.page==='library'){event.preventDefault();$('#ipa-search')?.focus();}
 });
 routeFromHash();
