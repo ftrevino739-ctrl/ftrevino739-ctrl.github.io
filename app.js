@@ -3,8 +3,8 @@
 const $ = (selector, root=document) => root.querySelector(selector);
 const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
 const state = { page:'overview', apps:[], loaded:false, loading:false, visible:60, signedFile:null, searchTimer:0, certificates:[], certificatesLoaded:false, certificatesLoading:false, certificateFilter:'all', selectedApp:null, sourceFilter:'all' };
-const pages = ['overview','library','installs','checker','certificates','dns','help','signer','settings'];
-const titles = {overview:'Overview',library:'IPA Library',installs:'Direct Installs',checker:'Certificate Checker',certificates:'Certificates',dns:'DNS',help:'Guides & Help',signer:'IPA Signer',settings:'Settings'};
+const pages = ['overview','library','installs','checker','p12crack','certificates','dns','help','signer','settings'];
+const titles = {overview:'Overview',library:'IPA Library',installs:'Direct Installs',checker:'Certificate Checker',p12crack:'P12 Cracker',certificates:'Certificates',dns:'DNS',help:'Guides & Help',signer:'IPA Signer',settings:'Settings'};
 const sidebar = $('#sidebar');
 const mobileMenu = $('#mobile-menu');
 const sidebarBackdrop = $('#sidebar-backdrop');
@@ -12,7 +12,8 @@ const sidebarBackdrop = $('#sidebar-backdrop');
 function navigate(page) {
  if (!pages.includes(page)) page='overview';
  state.page=page;
- $$('.nav-link').forEach(link=>{const active=link.dataset.page===page;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+ sidebar.classList.add('compact');
+ $('.nav-link').forEach(link=>{const label=link.dataset.page?(titles[link.dataset.page]||link.textContent.trim()):link.textContent.trim();link.title=label;link.setAttribute('aria-label',label);const active=link.dataset.page===page;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
  $$('[data-page-view]').forEach(section=>section.classList.toggle('active',section.dataset.pageView===page));
  $('#page-title').textContent=titles[page];
  sidebar.classList.remove('open');
@@ -37,26 +38,28 @@ window.addEventListener('hashchange',routeFromHash);
 window.addEventListener('popstate',routeFromHash);
 mobileMenu?.addEventListener('click',()=>{
  const open=sidebar.classList.toggle('open');
+ sidebar.classList.toggle('compact',!open);
  mobileMenu.setAttribute('aria-expanded',String(open));
  if(sidebarBackdrop)sidebarBackdrop.hidden=!open;
 });
 sidebarBackdrop?.addEventListener('click',()=>{
  sidebar.classList.remove('open');
+ sidebar.classList.add('compact');
  sidebarBackdrop.hidden=true;
  mobileMenu?.setAttribute('aria-expanded','false');
 });
 document.addEventListener('keydown',event=>{
- if(event.key==='Escape'){sidebar.classList.remove('open');if(sidebarBackdrop)sidebarBackdrop.hidden=true;mobileMenu?.setAttribute('aria-expanded','false');}
+ if(event.key==='Escape'){sidebar.classList.remove('open');sidebar.classList.add('compact');if(sidebarBackdrop)sidebarBackdrop.hidden=true;mobileMenu?.setAttribute('aria-expanded','false');}
  if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&state.page==='library'){event.preventDefault();$('#ipa-search')?.focus();}
 });
 
 
 const signerEndpoint=String(window.ISIGN_SIGNER_ENDPOINT||'').trim();
-const verifyEndpoint=String(window.ISIGN_VERIFY_ENDPOINT||(signerEndpoint?signerEndpoint.replace(/\/sign\.php(?:\?.*)?$/i,'/verify.php'):'')).trim();
+const verifyEndpoint='https://sideloading.net/api/certchecker/checkCert';
 $('#signer-endpoint-label').textContent=signerEndpoint||'Not configured';
-$('#verify-endpoint-label').textContent=verifyEndpoint||'Not configured';
+$('#verify-endpoint-label').textContent=verifyEndpoint;
 $('#signer-setting-state').textContent=signerEndpoint?'CONFIGURED':'MISSING';
-$('#verify-setting-state').textContent=verifyEndpoint?'CONFIGURED':'MISSING';
+$('#verify-setting-state').textContent='PUBLIC API';
 $('#signer-connection').textContent=signerEndpoint?'CONNECTED':'OFFLINE';
 $('#signer-status-title').textContent=signerEndpoint?'Signing service configured':'Server not configured';
 $('#signer-status-detail').textContent=signerEndpoint?'Select your files to begin.':'Set the signer endpoint in signer-config.js.';
@@ -64,8 +67,8 @@ $('#overview-catalog-status').textContent='Ready to connect';
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const bytesLabel=value=>{const n=Number(value)||0;if(!n)return 'Size n/a';return n>=1073741824?(n/1073741824).toFixed(1)+' GB':Math.max(1,Math.round(n/1048576))+' MB';};
 const catalogFeeds=[
- {name:'IPARR full catalog',url:'https://iparr.amirulandalib.eu.org/repo.json'},
- {name:'IPARR latest catalog',url:'https://iparr.amirulandalib.eu.org/repo.lite.json'}
+ {name:'IPARR Community Index · 18,893 apps / 128 sources',url:'https://iparr.amirulandalib.eu.org/repo.lite.json'},
+ {name:'IPARR full catalog',url:'https://iparr.amirulandalib.eu.org/repo.json'}
 ];
 const fallbackFeeds=[
  {name:"Alan’s Gigantic Repo",url:'https://fastsign.dev/repo.json'},
@@ -179,7 +182,7 @@ function renderLibrary(){
  $('#catalog-results').innerHTML=visible.length?visible.map(app=>{
   const index=state.apps.indexOf(app);
   const icon=app.icon?'<img class="app-icon" src="'+escapeHTML(app.icon)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="app-icon app-icon-fallback">'+escapeHTML((app.name[0]||'A').toUpperCase())+'</span>';
-  return '<article class="app-row app-card" role="button" tabindex="0" data-app-index="'+index+'" aria-label="View details for '+escapeHTML(app.name)+'">'+icon+'<div class="app-main"><div class="app-title-line"><h3>'+escapeHTML(app.name)+'</h3><span class="app-version">'+(app.version?'v'+escapeHTML(app.version):'Version n/a')+'</span></div><p>'+escapeHTML(app.subtitle||app.developer||app.description||app.bundle||'iOS app')+'</p><div class="app-subline"><span class="app-source-label">'+escapeHTML(app.sourceName)+'</span><span>'+bytesLabel(app.size)+'</span></div></div><span class="app-open-label">Details</span></article>';
+  return '<article class="app-row app-card" role="button" tabindex="0" data-app-index="'+index+'" aria-label="Open app listing for '+escapeHTML(app.name)+'">'+icon+'<div class="app-main"><div class="app-title-line"><h3>'+escapeHTML(app.name)+'</h3><span class="app-version">'+(app.version?'v'+escapeHTML(app.version):'Version n/a')+'</span></div><p>'+escapeHTML(app.subtitle||app.developer||app.description||app.bundle||'iOS app')+'</p><div class="app-subline"><span class="app-source-label">'+escapeHTML(app.sourceName)+'</span><span>'+bytesLabel(app.size)+'</span></div></div></article>';
  }).join(''):'<div class="empty-state"><b>No apps found</b><span>Try a different app name or repository.</span></div>';
  $('#load-more').hidden=found.length<=state.visible;
  $('#load-more').textContent='Load more · '+Math.min(60,found.length-state.visible);
@@ -326,47 +329,99 @@ function attachFile(inputId,metaId){
  input?.addEventListener('change',()=>{const file=input.files?.[0];if(meta)meta.textContent=file?file.name+' · '+bytesLabel(file.size):'Choose file';});
 }
 attachFile('cert-file','cert-meta');attachFile('profile-file','profile-meta');
+attachFile('crack-p12-file','crack-p12-meta');attachFile('crack-wordlist-file','crack-wordlist-meta');
 attachFile('ipa-file','ipa-meta');attachFile('sign-cert-file','sign-cert-meta');attachFile('sign-profile-file','sign-profile-meta');
 
 const report=$('#certificate-report');
 const safeRow=(label,value)=>'<div class="report-row"><span>'+escapeHTML(label)+'</span><b>'+escapeHTML(value??'Unavailable')+'</b></div>';
-function dateDescription(value){
- if(!value?.date)return 'Unavailable';
- const days=Number(value.days_remaining);
- const suffix=value.status==='expired'?'expired '+Math.abs(days)+' days ago':Number.isFinite(days)?days+' days remaining':(value.status||'');
- return new Date(value.date).toLocaleString()+(suffix?' · '+suffix:'');
-}
-function renderReport(data){
- const cert=data.certificate||{},profile=data.provisioning_profile||{},status=data.overall_status||'unverified';
- const labels={valid:'VALID',revoked:'REVOKED',expired:'EXPIRED',unverified:'NOT VERIFIED'};
+function renderSideloadingReport(data){
+ const certificates=Array.isArray(data.certificates)?data.certificates:[];
+ const profile=data.provisioning_profile||null;
+ const firstStatus=String(certificates[0]?.Status||'').toLowerCase();
+ const status=firstStatus.includes('revok')?'revoked':firstStatus.includes('expir')?'expired':firstStatus.includes('sign')||firstStatus.includes('valid')?'valid':'unverified';
+ const statusLabel={valid:'VALID',revoked:'REVOKED',expired:'EXPIRED',unverified:'NOT VERIFIED'}[status];
+ const certMarkup=certificates.map((cert,index)=>
+  '<section class="report-certificate"><strong>Certificate '+(index+1)+'</strong>'+
+  safeRow('Common name',cert['Common Name']||'Unnamed identity')+
+  safeRow('Certificate type',cert['Certificate Type'])+
+  safeRow('Organization',cert.Organization)+
+  safeRow('Team ID',cert['Team ID'])+
+  safeRow('Serial number',cert['Serial Number'])+
+  safeRow('Status',cert.Status||'Unverified')+
+  safeRow('Valid from',cert['Valid From'])+
+  safeRow('Valid to',cert['Valid To'])+
+  safeRow('SHA-256',cert.SHA256)+'</section>'
+ ).join('');
+ const profileMarkup=profile?'<section class="report-certificate"><strong>Provisioning profile</strong>'+
+  safeRow('Team',profile['Team Name'])+
+  safeRow('Profile name',profile.Name)+
+  safeRow('App ID',profile['App ID Name'])+
+  safeRow('UUID',profile.UUID)+
+  safeRow('Valid from',profile['Valid From'])+
+  safeRow('Valid to',profile['Valid To'])+
+  safeRow('Platforms',Array.isArray(profile.Platforms)?profile.Platforms.join(', '):profile.Platforms)+
+  safeRow('All devices',String(profile['Provisions All Devices']??'Unavailable'))+'</section>':'';
  $('#certificate-empty').hidden=true;
- report.hidden=false;report.dataset.status=status;
- report.innerHTML='<div class="report-status"><span class="status-dot"></span><strong>'+labels[status]+'</strong><small>Checked '+new Date(data.checked_at||Date.now()).toLocaleString()+'</small></div>'+
- safeRow('Certificate',cert.common_name||'Unnamed identity')+
- safeRow('Issuer',Array.isArray(cert.issuer?.CN)?cert.issuer.CN.join(', '):(cert.issuer?.CN||'Unavailable'))+
- safeRow('Valid from',dateDescription(cert.valid_from))+
- safeRow('Expires',dateDescription(cert.expires))+
- safeRow('Serial number',cert.serial_number||'Unavailable')+
- safeRow('Revocation',cert.revocation?.status||'unknown')+
- safeRow('Revocation detail',cert.revocation?.detail||'No trusted OCSP response')+
- safeRow('Profile expiry',dateDescription(profile.expiration))+
- safeRow('Profile signature',profile.signature_status||'unverified')+
- safeRow('App identifier',profile.application_identifier||'Unavailable')+
- '<p class="report-note">'+escapeHTML(data.notice||'Revocation status may be unavailable.')+'</p>';
+ report.hidden=false;
+ report.dataset.status=status;
+ report.innerHTML='<div class="report-status"><span class="status-dot"></span><strong>'+statusLabel+'</strong><small>Checked '+new Date().toLocaleString()+'</small></div>'+
+  (certMarkup||'<div class="empty-state"><b>No certificate details were returned</b></div>')+profileMarkup+
+  '<p class="report-note">Results returned by Sideloading.net. Review the status and validity dates before using a certificate.</p>';
 }
 $('#verify-certificate')?.addEventListener('click',async()=>{
- const cert=$('#cert-file').files?.[0],profile=$('#profile-file').files?.[0],password=$('#cert-password').value,token=$('#signer-token').value.trim(),button=$('#verify-certificate');
- if(!cert||!profile){$('#certificate-empty').hidden=false;$('#certificate-empty').innerHTML='<b>Choose both files</b><span>Select your P12/PFX certificate and MobileProvision profile.</span>';return;}
- if(!token){$('#certificate-empty').hidden=false;$('#certificate-empty').innerHTML='<b>Access token required</b><span>Enter the Render ISIGN_SIGNER_TOKEN in the field above.</span>';return;}
- if(!verifyEndpoint){$('#certificate-empty').hidden=false;$('#certificate-empty').innerHTML='<b>Verification endpoint missing</b><span>Configure ISIGN_VERIFY_ENDPOINT in signer-config.js.</span>';return;}
- const form=new FormData();form.append('certificate',cert);form.append('profile',profile);form.append('password',password);
- button.disabled=true;button.textContent='Checking…';$('#certificate-empty').hidden=false;$('#certificate-empty').innerHTML='<span class="loader"></span><b>Checking certificate</b><span>Reading certificate dates and available OCSP response.</span>';report.hidden=true;
+ const cert=$('#cert-file').files?.[0],profile=$('#profile-file').files?.[0],password=$('#cert-password').value,button=$('#verify-certificate');
+ const empty=$('#certificate-empty');
+ if(!cert&&!profile){empty.hidden=false;empty.innerHTML='<b>Choose a file</b><span>Select a P12/PFX certificate, a MobileProvision profile, or both.</span>';return;}
+ const form=new FormData();
+ if(cert){form.append('p12',cert);form.append('password',password);}
+ if(profile)form.append('mobileprovision',profile);
+ button.disabled=true;button.textContent='Checking…';
+ empty.hidden=false;empty.innerHTML='<span class="loader"></span><b>Checking certificate</b><span>Sending the selected files to Sideloading.net for verification.</span>';
+ report.hidden=true;
  try{
- const response=await fetch(verifyEndpoint,{method:'POST',headers:{Authorization:'Bearer '+token},body:form});
- const data=await response.json();if(!response.ok)throw new Error(data.error||'Verification failed ('+response.status+').');
- renderReport(data);
- }catch(error){$('#certificate-empty').hidden=false;$('#certificate-empty').innerHTML='<b>Verification failed</b><span>'+escapeHTML(error.message||'Could not reach verification service.')+'</span>';}
- finally{button.disabled=false;button.textContent='Check certificate';}
+  const response=await fetch(verifyEndpoint,{method:'POST',body:form});
+  let data={};try{data=await response.json();}catch{}
+  if(!response.ok)throw new Error(data.error||data.message||'Certificate API returned HTTP '+response.status+'.');
+  if(data.error||data.success===false)throw new Error(data.error||data.message||'Certificate check failed.');
+  renderSideloadingReport(data);
+ }catch(error){
+  empty.hidden=false;
+  empty.innerHTML='<b>Verification failed</b><span>'+escapeHTML(error.message||'Could not reach Sideloading.net. Check the connection and try again.')+'</span>';
+ }finally{button.disabled=false;button.textContent='Check certificate';}
+});
+
+// P12 password recovery uses the published Sideloading.net API.
+const crackMode=$('#crack-wordlist-mode');
+const crackFileWrap=$('#crack-wordlist-file-wrap');
+const crackTextWrap=$('#crack-wordlist-text-wrap');
+function updateCrackMode(){
+ const mode=crackMode?.value||'default';
+ if(crackFileWrap)crackFileWrap.hidden=mode!=='custom_file';
+ if(crackTextWrap)crackTextWrap.hidden=mode!=='custom_text';
+}
+crackMode?.addEventListener('change',updateCrackMode);
+updateCrackMode();
+attachFile('crack-p12-file','crack-p12-meta');
+attachFile('crack-wordlist-file','crack-wordlist-meta');
+$('#crack-p12-button')?.addEventListener('click',async()=>{
+ const p12=$('#crack-p12-file')?.files?.[0],mode=crackMode?.value||'default';
+ const listFile=$('#crack-wordlist-file')?.files?.[0],listText=$('#crack-wordlist-text')?.value||'';
+ const button=$('#crack-p12-button'),result=$('#crack-p12-result');
+ if(!p12){result.textContent='Choose a P12/PFX file first.';return;}
+ if(mode==='custom_file'&&!listFile){result.textContent='Choose a custom wordlist file.';return;}
+ if(mode==='custom_text'&&!listText.trim()){result.textContent='Enter at least one password candidate.';return;}
+ const form=new FormData();
+ form.append('p12file',p12);form.append('wordlist_mode',mode);
+ if(mode==='custom_file')form.append('wordlist_file',listFile);
+ if(mode==='custom_text')form.append('wordlist_text',listText);
+ button.disabled=true;button.textContent='Processing…';result.textContent='Uploading P12 for processing…';
+ try{
+  const response=await fetch('https://sideloading.net/api/crackp12/crack',{method:'POST',body:form});
+  let data={};try{data=await response.json();}catch{}
+  if(!response.ok||data.success!==true)throw new Error(data.error||data.message||'The API did not find a matching password.');
+  result.textContent='Password found: '+String(data.password??'');
+ }catch(error){result.textContent=error.message||'Could not complete the password recovery request.';}
+ finally{button.disabled=false;button.textContent='Crack P12 password';}
 });
 
 let signedBlob=null;
