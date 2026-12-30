@@ -218,3 +218,18 @@ html{scroll-behavior:smooth}
 :root[data-theme=light] .topbar{background:#f4f3f0d9}
 @media(max-width:720px){.help-grid{grid-template-columns:1fr}.help-card{min-height:0}.help-card p{min-height:0}.help-faq{padding:16px}.help-resource-row .button{flex:1}}
 @media(prefers-reduced-motion:reduce){.topbar,.nav-link,.help-faq summary:after{backdrop-filter:none!important;transition:none!important}}
+
+
+/* Release 2026-12-30: stronger glass depth and accessible section motion */
+:root{--glass-elevation:0 18px 48px #00000018}
+.topbar{background:color-mix(in srgb,var(--bg) 68%,transparent);backdrop-filter:blur(30px) saturate(1.3);-webkit-backdrop-filter:blur(30px) saturate(1.3);box-shadow:0 1px 0 color-mix(in srgb,var(--line) 65%,transparent)}
+.sidebar{background:color-mix(in srgb,var(--sidebar) 82%,transparent);backdrop-filter:blur(32px) saturate(1.28);-webkit-backdrop-filter:blur(32px) saturate(1.28);box-shadow:8px 0 34px #0000000c}
+.surface{background:color-mix(in srgb,var(--panel) 78%,transparent);box-shadow:var(--glass-elevation),inset 0 1px color-mix(in srgb,#fff 7%,transparent)}
+.quick-card{background:color-mix(in srgb,var(--panel-raised) 74%,transparent);box-shadow:inset 0 1px color-mix(in srgb,#fff 6%,transparent)}
+.page.active{animation:glass-enter 560ms var(--ease-glass) both}
+@keyframes glass-enter{0%{opacity:0;filter:blur(8px);transform:translate3d(0,14px,0) scale(.99)}70%{opacity:1;filter:blur(0);transform:translate3d(0,-1px,0) scale(1.002)}100%{opacity:1;filter:blur(0);transform:translate3d(0,0,0) scale(1)}}
+.nav-link{transition:background 360ms var(--ease-glass),color 360ms var(--ease-glass),box-shadow 360ms var(--ease-glass),transform 360ms var(--ease-glass)}
+.nav-link.active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 8px 22px #00000014}
+.surface,.quick-card,.dns-card,.help-card,.summary-cell{border-color:color-mix(in srgb,var(--line) 78%,transparent)}
+@media(max-width:720px){.sidebar{background:color-mix(in srgb,var(--sidebar) 91%,transparent);backdrop-filter:blur(30px) saturate(1.2);-webkit-backdrop-filter:blur(30px) saturate(1.2)}}
+@media(prefers-reduced-motion:reduce){.page.active{animation:none!important}}
